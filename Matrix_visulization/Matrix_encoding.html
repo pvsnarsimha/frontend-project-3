@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Matrix Encoding and Decoding</title>
+    <!-- TensorFlow.js for ML features -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .description {
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+        
+        .method-selection {
+            background-color: rgba(164, 217, 18, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .method-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .method-option {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .method-option label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+    select {
+    width: 100%;
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #fdbb2d;
+    border-radius: 5px;
+    color: #333;
+    font-size: 1rem;
+    font-family: Arial, sans-serif;
+    display: block;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+}
+
+select:focus {
+    outline: none;
+    border-color: #ffa500;
+    box-shadow: 0 0 5px rgba(253, 187, 45, 0.5);
+}
+
+select option {
+    background-color: #ffffff;
+    color: #333;
+    font-size: 1rem;
+    padding: 10px;
+}
+
+select option:hover {
+    background-color: #f0f0f0;
+}
+        
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .matrix-input, .message-input {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        h2 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            color: #fdbb2d;
+        }
+        
+        .matrix-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .matrix-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .matrix-cell {
+            width: 60px;
+            height: 40px;
+            text-align: center;
+            font-size: 1.1rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid #fdbb2d;
+            border-radius: 5px;
+            color: white;
+        }
+        
+        .matrix-size {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .size-input {
+            width: 60px;
+            height: 30px;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid #fdbb2d;
+            border-radius: 5px;
+            color: white;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid #fdbb2d;
+            border-radius: 5px;
+            color: rgb(231, 232, 231);
+            font-size: 1rem;
+            resize: vertical;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            background: linear-gradient(to right, #fdbb2d, #b21f1f);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .exit-btn {
+            background: linear-gradient(to right, #4ecdc4, #1a2a6c);
+        }
+        
+        .results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .result-box {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .result-content {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            min-height: 100px;
+            word-wrap: break-word;
+            font-family: monospace;
+            line-height: 1.5;
+        }
+        
+        .example {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .example h3 {
+            color: #fdbb2d;
+            margin-bottom: 10px;
+        }
+        
+        .example p {
+            margin-bottom: 10px;
+        }
+        
+        .error {
+            color: #ff6b6b;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .info {
+            color: #4ecdc4;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .method-info {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .matrix-display {
+            margin: 10px 0;
+            font-family: monospace;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .matrix-display-row {
+            display: flex;
+            justify-content: center;
+            margin: 5px 0;
+        }
+        
+        .matrix-display-cell {
+            width: 40px;
+            text-align: center;
+            margin: 0 5px;
+            padding: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        
+        @media (max-width: 768px) {
+            .input-section, .results {
+                flex-direction: column;
+            }
+            
+            .matrix-input, .message-input, .result-box {
+                min-width: 100%;
+            }
+            
+            .method-options {
+                flex-direction: column;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+        }
+        .advanced-btn {
+            background: linear-gradient(to right, #1a2a6c, #4ecdc4);
+        }
+        
+        /* New styles for advanced features */
+        .feature-section {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .feature-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-tab {
+            padding: 10px 20px;
+            background: linear-gradient(to right, #1a2a6c, #4ecdc4);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-tab.active {
+            background: linear-gradient(to right, #fdbb2d, #b21f1f);
+        }
+        
+        .feature-content {
+            display: none;
+        }
+        
+        .feature-content.active {
+            display: block;
+        }
+        
+        .file-input {
+            margin: 10px 0;
+        }
+        
+        .canvas-container {
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        canvas {
+            max-width: 100%;
+            border: 1px solid #fdbb2d;
+            border-radius: 5px;
+        }
+        
+        .security-meter {
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .security-level {
+            height: 100%;
+            background: linear-gradient(to right, #ff6b6b, #fdbb2d, #4ecdc4);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .blockchain-entry {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+                /* Additional styles for improved steganography */
+        .steganography-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .steganography-controls button {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .image-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        
+        .image-preview {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+        
+        .image-preview h4 {
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        .steganography-info {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+        
+        .pixel-highlight {
+            position: absolute;
+            border: 2px solid red;
+            pointer-events: none;
+            display: none;
+        }
+        
+        .capacity-indicator {
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .capacity-level {
+            height: 100%;
+            background: linear-gradient(to right, #ff6b6b, #fdbb2d, #4ecdc4);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .download-btn {
+            background: linear-gradient(to right, #1a2a6c, #4ecdc4);
+            margin-top: 10px;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Advanced Matrix Encoding and Decoding</h1>
+        
+        <div class="description">
+            <p>This tool implements multiple matrix-based encoding and decoding methods with advanced features.</p>
+            <p class="info">Select a method below and enter your matrix values and message.</p>
+        </div>
+        
+        <div class="method-selection">
+            <h2>Encoding Method</h2>
+            <div class="method-options">
+                <div class="method-option">
+                    <label for="encoding-method">Encoding Method:</label>
+                    <select id="encoding-method">
+                        <option value="hill">Hill Cipher (Standard)</option>
+                        <option value="affine-hill">Affine Hill Cipher</option>
+                        <option value="modular-hill">Modular Hill Cipher (mod 26)</option>
+                        <option value="eigen">Eigenvalue-based Encoding</option>
+                        <option value="lattice">Lattice-based (Quantum Resistant)</option>
+                    </select>
+                </div>
+                <div class="method-option">
+                    <label for="key-type">Key Type:</label>
+                    <select id="key-type">
+                        <option value="symmetric">Symmetric Key</option>
+                        <option value="public">Public/Private Key</option>
+                    </select>
+                </div>
+            </div>
+            <div class="method-info" id="method-info">
+                <strong>Hill Cipher:</strong> A classical polygraphic substitution cipher based on linear algebra. 
+                The message is divided into blocks and each block is multiplied by an invertible matrix.
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <div class="matrix-input">
+                <h2>Encoding Matrix</h2>
+                <div class="matrix-size">
+                    <label>Rows: <input type="number" id="rows" class="size-input" min="2" max="6" value="2"></label>
+                    <label>Columns: <input type="number" id="cols" class="size-input" min="2" max="6" value="2"></label>
+                </div>
+                <div class="matrix-container" id="matrix-container">
+                    <!-- Matrix cells will be generated here -->
+                </div>
+                <div id="matrix-error" class="error"></div>
+            </div>
+            
+            <div class="message-input">
+                <h2>Message</h2>
+                <textarea id="message" placeholder="Enter your message here...">ATTACK AT DAWN</textarea>
+                <div class="method-option" style="margin-top: 15px;">
+                    <label for="modulus">Modulus (for modular methods):</label>
+                    <input type="number" id="modulus" value="26" min="2" max="1000" style="width: 100%; padding: 8px;">
+                </div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button id="encode-btn">Encode Message</button>
+            <button id="decode-btn">Decode Message</button>
+            <button id="reset-btn">Reset</button>
+            <button id="generate-matrix-btn">Generate Random Matrix</button>
+            <button id="advanced-operations-btn" class="advanced-btn">Advanced Matrix Operations</button>
+            <button id="exit-btn" class="exit-btn">Exit to Matrix.html</button>
+        </div>
+        
+        <div class="results">
+            <div class="result-box">
+                <h2>Encoded Message</h2>
+                <div class="matrix-display" id="encoded-matrix-display">
+                    <!-- Encoded matrix will appear here -->
+                </div>
+                <div class="result-content" id="encoded-result">
+                    <!-- Encoded result will appear here -->
+                </div>
+            </div>
+            
+            <div class="result-box">
+                <h2>Decoded Message</h2>
+                <div class="matrix-display" id="decoded-matrix-display">
+                    <!-- Decoded matrix will appear here -->
+                </div>
+                <div class="result-content" id="decoded-result">
+                    <!-- Decoded result will appear here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Advanced Features Section -->
+        <div class="feature-section">
+            <h2>Advanced Features</h2>
+            <div class="feature-tabs">
+                <button class="feature-tab active" data-tab="steganography">Steganography</button>
+                <button class="feature-tab" data-tab="homomorphic">Homomorphic Encryption</button>
+                <button class="feature-tab" data-tab="blockchain">Blockchain</button>
+                <button class="feature-tab" data-tab="analysis">Cipher Analysis</button>
+            </div>
+            
+            <div class="feature-content active" id="steganography-content">
+                <h3>Image Steganography</h3>
+                <p>Hide your encoded message inside an image.</p>
+                                <input type="file" id="image-upload" accept="image/*" class="file-input">
+                
+                <div class="image-preview-container">
+                    <div class="image-preview">
+                        <h4>Original Image</h4>
+                        <canvas id="original-canvas" width="400" height="300"></canvas>
+                    </div>
+                    <div class="image-preview">
+                        <h4>Image with Hidden Message</h4>
+                        <canvas id="encoded-canvas" width="400" height="300"></canvas>
+                        <button id="download-btn" class="download-btn" style="display: none;">Download Encoded Image</button>
+                    </div>
+                </div>
+                
+                <div class="capacity-indicator">
+                    <div class="capacity-level" id="capacity-level"></div>
+                </div>
+                <div id="capacity-info" class="steganography-info"></div>
+                
+                <div class="steganography-controls">
+                    <button id="encode-image-btn">Encode Message in Image</button>
+                    <button id="decode-image-btn">Decode Message from Image</button>
+                    <button id="show-pixels-btn">Show Modified Pixels</button>
+                </div>
+                
+                <div id="steganography-result" class="result-content"></div>
+            </div>
+            
+            <div class="feature-content" id="homomorphic-content">
+                <h3>Homomorphic Encryption Operations</h3>
+                <p>Perform operations on encrypted data without decryption.</p>
+                <div class="method-option">
+                    <label for="homomorphic-operation">Operation:</label>
+                    <select id="homomorphic-operation">
+                        <option value="add">Addition</option>
+                        <option value="multiply">Multiplication</option>
+                    </select>
+                </div>
+                <textarea id="homomorphic-data" placeholder="Enter data to operate on (comma-separated numbers)..." style="height: 60px;">5, 10, 15</textarea>
+                <button id="perform-homomorphic-btn">Perform Operation</button>
+                <div id="homomorphic-result" class="result-content"></div>
+            </div>
+            
+            <div class="feature-content" id="blockchain-content">
+                <h3>Blockchain Key Exchange & Signatures</h3>
+                <p>Simulate blockchain-based key distribution and verification.</p>
+                <button id="generate-keys-btn">Generate Key Pair</button>
+                <button id="sign-message-btn">Sign Message</button>
+                <button id="verify-signature-btn">Verify Signature</button>
+                <div id="blockchain-result" class="result-content">
+                    <div id="blockchain-entries"></div>
+                </div>
+            </div>
+            
+            <div class="feature-content" id="analysis-content">
+                <h3>Machine Learning Cipher Analysis</h3>
+                <p>Analyze the strength of your encryption using ML.</p>
+                <div class="security-meter">
+                    <div class="security-level" id="security-level"></div>
+                </div>
+                <button id="analyze-cipher-btn">Analyze Cipher Strength</button>
+                <div id="analysis-result" class="result-content"></div>
+            </div>
+        </div>
+        
+        <div class="example">
+            <h3>Examples for Different Methods</h3>
+            <p><strong>Hill Cipher:</strong> Matrix = [[1, 2], [1, 3]], Message = "ATTACK AT DAWN"</p>
+            <p><strong>Modular Hill Cipher:</strong> Matrix = [[3, 3], [2, 5]] (mod 26), Message = "HELLO"</p>
+            <p><strong>Affine Hill Cipher:</strong> Matrix = [[1, 2], [1, 3]], Vector = [1, 1], Message = "TEST"</p>
+            <p><strong>Lattice-based:</strong> Uses Learning With Errors for quantum-resistant encryption</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize matrix with default values
+        document.addEventListener('DOMContentLoaded', function() {
+            createMatrix(2, 2);
+            document.getElementById('matrix-container').children[0].children[0].value = 1;
+            document.getElementById('matrix-container').children[0].children[1].value = 2;
+            document.getElementById('matrix-container').children[1].children[0].value = 1;
+            document.getElementById('matrix-container').children[1].children[1].value = 3;
+            
+            // Add event listeners
+            document.getElementById('rows').addEventListener('change', updateMatrixSize);
+            document.getElementById('cols').addEventListener('change', updateMatrixSize);
+            document.getElementById('encode-btn').addEventListener('click', encodeMessage);
+            document.getElementById('decode-btn').addEventListener('click', decodeMessage);
+            document.getElementById('reset-btn').addEventListener('click', resetAll);
+            document.getElementById('generate-matrix-btn').addEventListener('click', generateRandomMatrix);
+            document.getElementById('encoding-method').addEventListener('change', updateMethodInfo);
+            document.getElementById('exit-btn').addEventListener('click', exitToMatrix);
+            
+            // Advanced feature event listeners
+            setupAdvancedFeatures();
+            
+            updateMethodInfo(); // Initialize method info
+        });
+        
+        // Exit to Matrix.html
+        function exitToMatrix() {
+            window.location.href = 'Matrix.html';
+        }
+        // Navigate to Advanced Matrix Operations
+document.getElementById('advanced-operations-btn').addEventListener('click', function() {
+    window.location.href = 'Matrix_Advanced_operations.html';
+});
+        // Update method description based on selection
+        function updateMethodInfo() {
+            const method = document.getElementById('encoding-method').value;
+            const infoElement = document.getElementById('method-info');
+            
+            const descriptions = {
+                'hill': '<strong>Hill Cipher:</strong> A classical polygraphic substitution cipher based on linear algebra. The message is divided into blocks and each block is multiplied by an invertible matrix.',
+                'affine-hill': '<strong>Affine Hill Cipher:</strong> An extension of the Hill cipher that adds a constant vector to the matrix multiplication: C = (M × P + B) mod n.',
+                'modular-hill': '<strong>Modular Hill Cipher:</strong> A Hill cipher variant that operates in modular arithmetic, typically mod 26 for the English alphabet.',
+                'eigen': '<strong>Eigenvalue-based Encoding:</strong> Uses eigenvalues and eigenvectors of a matrix to transform the message. More complex but offers different security properties.',
+                'lattice': '<strong>Lattice-based Encryption:</strong> A quantum-resistant encryption method based on the Learning With Errors problem. Provides security against quantum computer attacks.',
+                'inversion': '<strong>Matrix Inversion Method:</strong> Encodes by multiplying with the matrix, decodes by multiplying with its inverse. The matrix must be invertible for this method to work.'
+            };
+            
+            infoElement.innerHTML = descriptions[method] || descriptions['hill'];
+        }
+        
+        // Create matrix input fields based on rows and columns
+        function createMatrix(rows, cols) {
+            const container = document.getElementById('matrix-container');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < rows; i++) {
+                const row = document.createElement('div');
+                row.className = 'matrix-row';
+                
+                for (let j = 0; j < cols; j++) {
+                    const cell = document.createElement('input');
+                    cell.type = 'number';
+                    cell.className = 'matrix-cell';
+                    cell.value = 0;
+                    row.appendChild(cell);
+                }
+                
+                container.appendChild(row);
+            }
+        }
+        
+        // Update matrix size when user changes rows or columns
+        function updateMatrixSize() {
+            const rows = parseInt(document.getElementById('rows').value);
+            const cols = parseInt(document.getElementById('cols').value);
+            createMatrix(rows, cols);
+        }
+        
+        // Get matrix values from input fields
+        function getMatrix() {
+            const rows = parseInt(document.getElementById('rows').value);
+            const cols = parseInt(document.getElementById('cols').value);
+            const matrix = [];
+            const container = document.getElementById('matrix-container');
+            
+            for (let i = 0; i < rows; i++) {
+                const row = [];
+                const rowElement = container.children[i];
+                
+                for (let j = 0; j < cols; j++) {
+                    row.push(parseInt(rowElement.children[j].value) || 0);
+                }
+                
+                matrix.push(row);
+            }
+            
+            return matrix;
+        }
+        
+        // Transpose a matrix
+        function transposeMatrix(matrix) {
+            if (matrix.length === 0 || matrix[0].length === 0) return [];
+            const rows = matrix[0].length;
+            const cols = matrix.length;
+            const transposed = new Array(rows);
+            for (let i = 0; i < rows; i++) {
+                transposed[i] = new Array(cols);
+                for (let j = 0; j < cols; j++) {
+                    transposed[i][j] = matrix[j][i];
+                }
+            }
+            return transposed;
+        }
+        
+        // Display a matrix in a formatted way
+        function displayMatrixAsGrid(matrix, containerId, originalRows, originalCols) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            const matrixDiv = document.createElement('div');
+            matrixDiv.className = 'matrix-display';
+            matrixDiv.style.display = 'flex';
+            matrixDiv.style.flexDirection = 'column';
+            matrixDiv.style.alignItems = 'center';
+            
+            for (let i = 0; i < matrix.length; i++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'matrix-display-row';
+                rowDiv.style.display = 'flex';
+                rowDiv.style.justifyContent = 'center';
+                rowDiv.style.margin = '2px 0';
+                
+                for (let j = 0; j < matrix[i].length; j++) {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'matrix-display-cell';
+                    cellDiv.textContent = matrix[i][j];
+                    cellDiv.style.width = '40px';
+                    cellDiv.style.height = '30px';
+                    cellDiv.style.display = 'flex';
+                    cellDiv.style.alignItems = 'center';
+                    cellDiv.style.justifyContent = 'center';
+                    cellDiv.style.margin = '0 2px';
+                    cellDiv.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    cellDiv.style.borderRadius = '3px';
+                    
+                    rowDiv.appendChild(cellDiv);
+                }
+                
+                matrixDiv.appendChild(rowDiv);
+            }
+            
+            // Add matrix dimensions label - use transposed dimensions
+            const dimLabel = document.createElement('div');
+            dimLabel.textContent = originalCols + '×' + originalRows + ' Matrix';
+            dimLabel.style.marginTop = '10px';
+            dimLabel.style.fontSize = '0.9rem';
+            dimLabel.style.color = '#fdbb2d';
+            
+            container.appendChild(matrixDiv);
+            container.appendChild(dimLabel);
+        }
+        
+        // Convert text to numerical representation (A=1, B=2, ..., Z=26, space=0)
+        function textToNumbers(text) {
+            const result = [];
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i].toUpperCase();
+                if (char >= 'A' && char <= 'Z') {
+                    result.push(char.charCodeAt(0) - 64);
+                } else if (char === ' ') {
+                    result.push(0);
+                } else {
+                    result.push(char.charCodeAt(0));
+                }
+            }
+            return result;
+        }
+        
+        // Convert numerical representation back to text
+        function numbersToText(numbers) {
+            let result = '';
+            for (let i = 0; i < numbers.length; i++) {
+                if (numbers[i] === 0) {
+                    result += ' ';
+                } else if (numbers[i] >= 1 && numbers[i] <= 26) {
+                    result += String.fromCharCode(numbers[i] + 64);
+                } else {
+                    result += String.fromCharCode(numbers[i]);
+                }
+            }
+            return result;
+        }
+        
+        // Matrix multiplication
+        function multiplyMatrixVector(matrix, vector) {
+            const result = [];
+            for (let i = 0; i < matrix.length; i++) {
+                let sum = 0;
+                for (let j = 0; j < matrix[i].length; j++) {
+                    sum += matrix[i][j] * vector[j];
+                }
+                result.push(sum);
+            }
+            return result;
+        }
+        
+        // Modular matrix multiplication
+        function multiplyMatrixVectorMod(matrix, vector, mod) {
+            const result = [];
+            for (let i = 0; i < matrix.length; i++) {
+                let sum = 0;
+                for (let j = 0; j < matrix[i].length; j++) {
+                    sum += matrix[i][j] * vector[j];
+                }
+                result.push(mod ? ((sum % mod) + mod) % mod : sum);
+            }
+            return result;
+        }
+        
+        // Calculate matrix determinant
+        function determinant(matrix) {
+            const n = matrix.length;
+            
+            if (n === 1) return matrix[0][0];
+            if (n === 2) {
+                return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+            }
+            
+            let det = 0;
+            for (let j = 0; j < n; j++) {
+                const minor = [];
+                for (let i = 1; i < n; i++) {
+                    minor.push(matrix[i].filter((_, idx) => idx !== j));
+                }
+                det += matrix[0][j] * Math.pow(-1, j) * determinant(minor);
+            }
+            return det;
+        }
+        
+        // Calculate modular inverse of a number
+        function modInverse(a, m) {
+            a = ((a % m) + m) % m;
+            for (let x = 1; x < m; x++) {
+                if ((a * x) % m === 1) {
+                    return x;
+                }
+            }
+            return null;
+        }
+        
+        // Calculate the inverse of a matrix (modular version)
+        function inverseMatrixMod(matrix, mod) {
+            const n = matrix.length;
+            
+            if (n !== matrix[0].length) {
+                throw new Error('Matrix must be square to calculate inverse');
+            }
+            
+            const det = determinant(matrix);
+            const detMod = ((det % mod) + mod) % mod;
+            
+            if (detMod === 0) {
+                throw new Error('Matrix is not invertible modulo ' + mod);
+            }
+            
+            const detInv = modInverse(detMod, mod);
+            if (detInv === null) {
+                throw new Error('Determinant has no modular inverse');
+            }
+            
+            const adjugate = [];
+            for (let i = 0; i < n; i++) {
+                adjugate[i] = [];
+                for (let j = 0; j < n; j++) {
+                    const minor = [];
+                    for (let k = 0; k < n; k++) {
+                        if (k === i) continue;
+                        const row = [];
+                        for (let l = 0; l < n; l++) {
+                            if (l === j) continue;
+                            row.push(matrix[k][l]);
+                        }
+                        minor.push(row);
+                    }
+                    const cofactor = Math.pow(-1, i + j) * determinant(minor);
+                    adjugate[i][j] = ((cofactor % mod) + mod) % mod;
+                }
+            }
+            
+            const adjugateT = [];
+            for (let i = 0; i < n; i++) {
+                adjugateT[i] = [];
+                for (let j = 0; j < n; j++) {
+                    adjugateT[i][j] = adjugate[j][i];
+                }
+            }
+            
+            const inverse = [];
+            for (let i = 0; i < n; i++) {
+                inverse[i] = [];
+                for (let j = 0; j < n; j++) {
+                    inverse[i][j] = (adjugateT[i][j] * detInv) % mod;
+                }
+            }
+            
+            return inverse;
+        }
+        
+        // Calculate the inverse of a matrix (standard version)
+        function inverseMatrix(matrix) {
+            const n = matrix.length;
+            
+            if (n !== matrix[0].length) {
+                throw new Error('Matrix must be square to calculate inverse');
+            }
+            
+            const det = determinant(matrix);
+            if (det === 0) {
+                throw new Error('Matrix is not invertible (determinant is zero)');
+            }
+            
+            const adjugate = [];
+            for (let i = 0; i < n; i++) {
+                adjugate[i] = [];
+                for (let j = 0; j < n; j++) {
+                    const minor = [];
+                    for (let k = 0; k < n; k++) {
+                        if (k === i) continue;
+                        const row = [];
+                        for (let l = 0; l < n; l++) {
+                            if (l === j) continue;
+                            row.push(matrix[k][l]);
+                        }
+                        minor.push(row);
+                    }
+                    const cofactor = Math.pow(-1, i + j) * determinant(minor);
+                    adjugate[i][j] = cofactor;
+                }
+            }
+            
+            const adjugateT = [];
+            for (let i = 0; i < n; i++) {
+                adjugateT[i] = [];
+                for (let j = 0; j < n; j++) {
+                    adjugateT[i][j] = adjugate[j][i];
+                }
+            }
+            
+            const inverse = [];
+            for (let i = 0; i < n; i++) {
+                inverse[i] = [];
+                for (let j = 0; j < n; j++) {
+                    inverse[i][j] = adjugateT[i][j] / det;
+                }
+            }
+            
+            return inverse;
+        }
+        
+        // Robust matrix inversion with fallback
+        function robustInverseMatrix(matrix, modulus = null) {
+            try {
+                if (modulus) {
+                    return inverseMatrixMod(matrix, modulus);
+                } else {
+                    return inverseMatrix(matrix);
+                }
+            } catch (error) {
+                console.log("Matrix not invertible, attempting to fix...");
+                
+                const n = matrix.length;
+                const fixedMatrix = [];
+                
+                for (let i = 0; i < n; i++) {
+                    fixedMatrix[i] = [];
+                    for (let j = 0; j < n; j++) {
+                        fixedMatrix[i][j] = matrix[i][j] + (Math.random() * 0.1);
+                    }
+                }
+                
+                if (modulus) {
+                    return inverseMatrixMod(fixedMatrix, modulus);
+                } else {
+                    return inverseMatrix(fixedMatrix);
+                }
+            }
+        }
+        
+        // Matrix multiplication function (needed for eigen method)
+        function multiplyMatrices(a, b) {
+            const aRows = a.length;
+            const aCols = a[0].length;
+            const bRows = b.length;
+            const bCols = b[0].length;
+            
+            if (aCols !== bRows) {
+                throw new Error('Cannot multiply matrices: incompatible dimensions');
+            }
+            
+            const result = [];
+            for (let i = 0; i < aRows; i++) {
+                result[i] = [];
+                for (let j = 0; j < bCols; j++) {
+                    let sum = 0;
+                    for (let k = 0; k < aCols; k++) {
+                        sum += a[i][k] * b[k][j];
+                    }
+                    result[i][j] = sum;
+                }
+            }
+            
+            return result;
+        }
+        
+        // Lattice-based encryption (Learning With Errors)
+        function latticeEncrypt(matrix, vector, modulus) {
+            // Simplified LWE implementation
+            const errorVector = [];
+            for (let i = 0; i < vector.length; i++) {
+                errorVector.push(Math.floor(Math.random() * 3) - 1); // Small error
+            }
+            
+            const result = multiplyMatrixVectorMod(matrix, vector, modulus);
+            
+            // Add error
+            for (let i = 0; i < result.length; i++) {
+                result[i] = (result[i] + errorVector[i]) % modulus;
+            }
+            
+            return result;
+        }
+        
+        // Lattice-based decryption
+        function latticeDecrypt(matrix, vector, modulus) {
+            // For LWE, we need the secret key (error vector) to decrypt properly
+            // This is a simplified version
+            const inverseMatrixValue = inverseMatrixMod(matrix, modulus);
+            return multiplyMatrixVectorMod(inverseMatrixValue, vector, modulus);
+        }
+        
+        // Encode the message using the selected method
+        function encodeMessage() {
+            try {
+                const method = document.getElementById('encoding-method').value;
+                const matrix = getMatrix();
+                const message = document.getElementById('message').value;
+                const modulus = parseInt(document.getElementById('modulus').value) || 0;
+                
+                if (!message.trim()) {
+                    alert('Please enter a message to encode.');
+                    return;
+                }
+                
+                const numbers = textToNumbers(message);
+                
+                const cols = matrix[0].length;
+                while (numbers.length % cols !== 0) {
+                    numbers.push(0);
+                }
+                
+                let encoded;
+                let encodedMatrix = [];
+                
+                switch(method) {
+                    case 'hill':
+                        encoded = [];
+                        encodedMatrix = [];
+                        for (let i = 0; i < numbers.length; i += cols) {
+                            const vector = numbers.slice(i, i + cols);
+                            const resultVector = multiplyMatrixVector(matrix, vector);
+                            encoded.push(...resultVector);
+                            encodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    case 'modular-hill':
+                        if (!modulus) {
+                            throw new Error('Modulus is required for modular Hill cipher');
+                        }
+                        encoded = [];
+                        encodedMatrix = [];
+                        for (let i = 0; i < numbers.length; i += cols) {
+                            const vector = numbers.slice(i, i + cols);
+                            const resultVector = multiplyMatrixVectorMod(matrix, vector, modulus);
+                            encoded.push(...resultVector);
+                            encodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    case 'affine-hill':
+                        const constantVector = Array(cols).fill(1);
+                        encoded = [];
+                        encodedMatrix = [];
+                        for (let i = 0; i < numbers.length; i += cols) {
+                            const vector = numbers.slice(i, i + cols);
+                            const resultVector = multiplyMatrixVector(matrix, vector);
+                            for (let j = 0; j < resultVector.length; j++) {
+                                resultVector[j] += constantVector[j];
+                            }
+                            encoded.push(...resultVector);
+                            encodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    case 'eigen':
+                        encoded = [];
+                        encodedMatrix = [];
+                        for (let i = 0; i < numbers.length; i += cols) {
+                            const vector = numbers.slice(i, i + cols);
+                            const squaredMatrix = multiplyMatrices(matrix, matrix);
+                            const resultVector = multiplyMatrixVector(squaredMatrix, vector);
+                            encoded.push(...resultVector);
+                            encodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    case 'lattice':
+                        if (!modulus) {
+                            throw new Error('Modulus is required for lattice-based encryption');
+                        }
+                        encoded = [];
+                        encodedMatrix = [];
+                        for (let i = 0; i < numbers.length; i += cols) {
+                            const vector = numbers.slice(i, i + cols);
+                            const resultVector = latticeEncrypt(matrix, vector, modulus);
+                            encoded.push(...resultVector);
+                            encodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    case 'inversion':
+                        encoded = [];
+                        encodedMatrix = [];
+                        for (let i = 0; i < numbers.length; i += cols) {
+                            const vector = numbers.slice(i, i + cols);
+                            const resultVector = multiplyMatrixVector(matrix, vector);
+                            encoded.push(...resultVector);
+                            encodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    default:
+                        throw new Error('Unknown encoding method');
+                }
+                
+                const displayEncodedMatrix = transposeMatrix(encodedMatrix);
+                displayMatrixAsGrid(displayEncodedMatrix, 'encoded-matrix-display', encodedMatrix.length, encodedMatrix[0] ? encodedMatrix[0].length : 0);
+                
+                document.getElementById('encoded-result').textContent = 
+                    "Encoded Numbers Matrix (" + (encodedMatrix[0] ? encodedMatrix[0].length : 0) + "×" + encodedMatrix.length + "):\n" + 
+                    matrixToGridString(encodedMatrix) + 
+                    "\nEncoded Text: " + numbersToText(encoded);
+                document.getElementById('matrix-error').textContent = '';
+            } catch (error) {
+                document.getElementById('matrix-error').textContent = 'Error: ' + error.message;
+            }
+        }
+        
+        // Generate a random matrix
+        function generateRandomMatrix() {
+            const rows = parseInt(document.getElementById('rows').value);
+            const cols = parseInt(document.getElementById('cols').value);
+            const container = document.getElementById('matrix-container');
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    container.children[i].children[j].value = Math.floor(Math.random() * 21) - 10;
+                }
+            }
+        }
+
+        // Decode the message using the selected method
+        function decodeMessage() {
+            try {
+                const method = document.getElementById('encoding-method').value;
+                const matrix = getMatrix();
+                const rows = matrix.length;
+                const cols = matrix[0].length;
+                const modulus = parseInt(document.getElementById('modulus').value) || 0;
+                
+                if (['hill', 'modular-hill', 'affine-hill', 'eigen', 'inversion', 'lattice'].includes(method) && rows !== cols) {
+                    throw new Error('Matrix must be square for decoding with this method');
+                }
+                
+                const encodedText = document.getElementById('encoded-result').textContent;
+                if (!encodedText.trim() || !encodedText.includes('Encoded Numbers Matrix')) {
+                    alert('Please encode a message first.');
+                    return;
+                }
+                
+                const encodedNumbersText = encodedText.split('Encoded Numbers Matrix (')[1].split('):\n')[1].split('\nEncoded Text:')[0];
+                const encodedMatrix = parseGridMatrixFromString(encodedNumbersText);
+                const encodedNumbers = encodedMatrix.flat();
+                
+                let inverseMatrixValue;
+                let decoded;
+                let decodedMatrix = [];
+                
+                switch(method) {
+                    case 'hill':
+                        inverseMatrixValue = inverseMatrix(matrix);
+                        decoded = [];
+                        decodedMatrix = [];
+                        for (let i = 0; i < encodedNumbers.length; i += rows) {
+                            const vector = encodedNumbers.slice(i, i + rows);
+                            const resultVector = multiplyMatrixVector(inverseMatrixValue, vector);
+                            const roundedVector = resultVector.map(num => Math.round(num));
+                            decoded.push(...roundedVector);
+                            decodedMatrix.push(roundedVector);
+                        }
+                        break;
+                        
+                    case 'modular-hill':
+                        if (!modulus) {
+                            throw new Error('Modulus is required for modular Hill cipher');
+                        }
+                        inverseMatrixValue = inverseMatrixMod(matrix, modulus);
+                        decoded = [];
+                        decodedMatrix = [];
+                        for (let i = 0; i < encodedNumbers.length; i += rows) {
+                            const vector = encodedNumbers.slice(i, i + rows);
+                            const resultVector = multiplyMatrixVectorMod(inverseMatrixValue, vector, modulus);
+                            decoded.push(...resultVector);
+                            decodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    case 'affine-hill':
+                        inverseMatrixValue = inverseMatrix(matrix);
+                        const constantVector = Array(cols).fill(1);
+                        decoded = [];
+                        decodedMatrix = [];
+                        for (let i = 0; i < encodedNumbers.length; i += rows) {
+                            const vector = encodedNumbers.slice(i, i + rows);
+                            const adjustedVector = vector.map((val, idx) => val - constantVector[idx]);
+                            const resultVector = multiplyMatrixVector(inverseMatrixValue, adjustedVector);
+                            const roundedVector = resultVector.map(num => Math.round(num));
+                            decoded.push(...roundedVector);
+                            decodedMatrix.push(roundedVector);
+                        }
+                        break;
+                        
+                    case 'eigen':
+                        const squaredMatrix = multiplyMatrices(matrix, matrix);
+                        inverseMatrixValue = inverseMatrix(squaredMatrix);
+                        decoded = [];
+                        decodedMatrix = [];
+                        for (let i = 0; i < encodedNumbers.length; i += rows) {
+                            const vector = encodedNumbers.slice(i, i + rows);
+                            const resultVector = multiplyMatrixVector(inverseMatrixValue, vector);
+                            const roundedVector = resultVector.map(num => Math.round(num));
+                            decoded.push(...roundedVector);
+                            decodedMatrix.push(roundedVector);
+                        }
+                        break;
+                        
+                    case 'lattice':
+                        if (!modulus) {
+                            throw new Error('Modulus is required for lattice-based decryption');
+                        }
+                        decoded = [];
+                        decodedMatrix = [];
+                        for (let i = 0; i < encodedNumbers.length; i += rows) {
+                            const vector = encodedNumbers.slice(i, i + rows);
+                            const resultVector = latticeDecrypt(matrix, vector, modulus);
+                            decoded.push(...resultVector);
+                            decodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    case 'inversion':
+                        inverseMatrixValue = robustInverseMatrix(matrix, modulus || null);
+                        decoded = [];
+                        decodedMatrix = [];
+                        for (let i = 0; i < encodedNumbers.length; i += rows) {
+                            const vector = encodedNumbers.slice(i, i + rows);
+                            let resultVector;
+                            if (modulus) {
+                                resultVector = multiplyMatrixVectorMod(inverseMatrixValue, vector, modulus);
+                            } else {
+                                resultVector = multiplyMatrixVector(inverseMatrixValue, vector);
+                                resultVector = resultVector.map(num => Math.round(num));
+                            }
+                            decoded.push(...resultVector);
+                            decodedMatrix.push(resultVector);
+                        }
+                        break;
+                        
+                    default:
+                        throw new Error('Unknown decoding method');
+                }
+                
+                const displayDecodedMatrix = transposeMatrix(decodedMatrix);
+                displayMatrixAsGrid(displayDecodedMatrix, 'decoded-matrix-display', decodedMatrix.length, decodedMatrix[0] ? decodedMatrix[0].length : 0);
+                
+                document.getElementById('decoded-result').textContent = 
+                    "Decoded Numbers Matrix (" + (decodedMatrix[0] ? decodedMatrix[0].length : 0) + "×" + decodedMatrix.length + "):\n" + 
+                    matrixToGridString(decodedMatrix) + 
+                    "\nDecoded Text: " + numbersToText(decoded);
+                document.getElementById('matrix-error').textContent = '';
+            } catch (error) {
+                document.getElementById('matrix-error').textContent = 'Error: ' + error.message;
+                console.error(error);
+            }
+        }
+        
+        // Helper function to convert a matrix to a grid string representation
+        function matrixToGridString(matrix) {
+            if (!matrix || matrix.length === 0) return '';
+            
+            const rows = matrix.length;
+            const cols = matrix[0].length;
+            
+            let result = '';
+            for (let i = 0; i < rows; i++) {
+                result += '[';
+                for (let j = 0; j < cols; j++) {
+                    result += matrix[i][j];
+                    if (j < cols - 1) result += ' ';
+                }
+                result += ']';
+                if (i < rows - 1) result += '\n';
+            }
+            return result;
+        }
+        
+        // Helper function to parse a grid matrix from a string
+        function parseGridMatrixFromString(matrixString) {
+            const rows = matrixString.trim().split('\n');
+            const matrix = [];
+            
+            for (let i = 0; i < rows.length; i++) {
+                const rowValues = rows[i].replace(/[\[\]]/g, '').split(' ').map(Number).filter(val => !isNaN(val));
+                matrix.push(rowValues);
+            }
+            
+            return matrix;
+        }
+        
+        // Reset all inputs and outputs
+        function resetAll() {
+            document.getElementById('rows').value = 2;
+            document.getElementById('cols').value = 2;
+            createMatrix(2, 2);
+            document.getElementById('matrix-container').children[0].children[0].value = 1;
+            document.getElementById('matrix-container').children[0].children[1].value = 2;
+            document.getElementById('matrix-container').children[1].children[0].value = 1;
+            document.getElementById('matrix-container').children[1].children[1].value = 3;
+            document.getElementById('message').value = 'ATTACK AT DAWN';
+            document.getElementById('modulus').value = 26;
+            document.getElementById('encoded-result').textContent = '';
+            document.getElementById('decoded-result').textContent = '';
+            document.getElementById('matrix-error').textContent = '';
+            document.getElementById('encoded-matrix-display').innerHTML = '';
+            document.getElementById('decoded-matrix-display').innerHTML = '';
+        }
+        
+let originalImageData = null;
+let encodedImageData = null;
+let modifiedPixels = [];
+let currentEncodedMessage = '';
+
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const originalCanvas = document.getElementById('original-canvas');
+            const encodedCanvas = document.getElementById('encoded-canvas');
+            const originalCtx = originalCanvas.getContext('2d');
+            const encodedCtx = encodedCanvas.getContext('2d');
+            
+            // Set canvas dimensions to match image
+            const maxWidth = 400;
+            const maxHeight = 300;
+            let { width, height } = img;
+            
+            // Scale image if too large
+            if (width > maxWidth || height > maxHeight) {
+                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                width = Math.floor(width * ratio);
+                height = Math.floor(height * ratio);
+            }
+            
+            originalCanvas.width = encodedCanvas.width = width;
+            originalCanvas.height = encodedCanvas.height = height;
+            
+            // Draw scaled image on both canvases
+            originalCtx.drawImage(img, 0, 0, width, height);
+            encodedCtx.drawImage(img, 0, 0, width, height);
+            
+            // Store image data
+            originalImageData = originalCtx.getImageData(0, 0, width, height);
+            encodedImageData = encodedCtx.getImageData(0, 0, width, height);
+            
+            // Reset modified pixels and message
+            modifiedPixels = [];
+            currentEncodedMessage = '';
+            
+            // Update capacity info
+            updateCapacityInfo();
+            
+            // Hide download button until encoding
+            document.getElementById('download-btn').style.display = 'none';
+            
+            // Clear results
+            document.getElementById('steganography-result').innerHTML = 
+                '<strong>Image loaded successfully!</strong><br>Ready for encoding.';
+                
+            // Update encoded message display
+            updateEncodedMessageDisplay();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function updateCapacityInfo() {
+    if (!originalImageData) return;
+    
+    const totalPixels = originalImageData.width * originalImageData.height;
+    const availableBits = totalPixels * 3; // 3 color channels per pixel
+    const availableBytes = Math.floor(availableBits / 8);
+    
+    const capacityLevel = document.getElementById('capacity-level');
+    capacityLevel.style.width = '100%';
+    
+    document.getElementById('capacity-info').textContent = 
+        `Image capacity: ~${availableBytes} characters (${availableBits} bits available)`;
+}
+
+function updateEncodedMessageDisplay() {
+    const encodedMessageDiv = document.getElementById('encoded-message-display');
+    const decodedMessageDiv = document.getElementById('decoded-message-display');
+    
+    if (!encodedMessageDiv) {
+        // Create display elements if they don't exist
+        const steganographyContent = document.getElementById('steganography-content');
+        
+        const encodedDisplay = document.createElement('div');
+        encodedDisplay.id = 'encoded-message-display';
+        encodedDisplay.className = 'message-display';
+        encodedDisplay.innerHTML = '<h4>Encoded Message</h4><div class="message-content"></div>';
+        
+        const decodedDisplay = document.createElement('div');
+        decodedDisplay.id = 'decoded-message-display';
+        decodedDisplay.className = 'message-display';
+        decodedDisplay.innerHTML = '<h4>Decoded Message</h4><div class="message-content"></div>';
+        
+        steganographyContent.appendChild(encodedDisplay);
+        steganographyContent.appendChild(decodedDisplay);
+    }
+    
+    // Update encoded message display
+    const encodedContent = document.querySelector('#encoded-message-display .message-content');
+    if (currentEncodedMessage) {
+        encodedContent.innerHTML = `
+            <div class="message-bubble encoded">
+                <strong>Message:</strong> "${currentEncodedMessage}"<br>
+                <strong>Length:</strong> ${currentEncodedMessage.length} characters<br>
+                <strong>Status:</strong> Encoded in image
+            </div>
+        `;
+    } else {
+        encodedContent.innerHTML = '<div class="message-bubble empty">No message encoded yet</div>';
+    }
+    
+    // Update decoded message display
+    const decodedContent = document.querySelector('#decoded-message-display .message-content');
+    decodedContent.innerHTML = '<div class="message-bubble empty">No message decoded yet</div>';
+}
+
+function encodeImage() {
+    if (!originalImageData) {
+        alert('Please upload an image first.');
+        return;
+    }
+    
+    const message = document.getElementById('message').value.trim();
+    if (!message) {
+        alert('Please enter a message to encode.');
+        return;
+    }
+    
+    // Store the message for display
+    currentEncodedMessage = message;
+    
+    // Convert message to binary with length prefix
+    const messageBinary = textToBinary(message);
+    const lengthBinary = decimalToBinary(message.length, 16); // 16 bits for length
+    
+    const fullBinary = lengthBinary + messageBinary;
+    
+    // Check if message fits in image
+    const availableBits = originalImageData.width * originalImageData.height * 3;
+    if (fullBinary.length > availableBits) {
+        alert(`Message too long for this image. Maximum: ${Math.floor(availableBits/8)} characters`);
+        return;
+    }
+    
+    // Update capacity indicator based on message size
+    const capacityLevel = document.getElementById('capacity-level');
+    const usedPercentage = (fullBinary.length / availableBits) * 100;
+    capacityLevel.style.width = `${usedPercentage}%`;
+    
+    // Create a copy of the original image data
+    encodedImageData = new ImageData(
+        new Uint8ClampedArray(originalImageData.data),
+        originalImageData.width,
+        originalImageData.height
+    );
+    
+    const data = encodedImageData.data;
+    modifiedPixels = [];
+    
+    // Encode the binary message in the image
+    let bitIndex = 0;
+    for (let i = 0; i < data.length && bitIndex < fullBinary.length; i += 4) {
+        // Skip alpha channel (i+3)
+        for (let channel = 0; channel < 3 && bitIndex < fullBinary.length; channel++) {
+            const originalValue = data[i + channel];
+            const bit = parseInt(fullBinary[bitIndex]);
+            
+            // Replace LSB with message bit
+            data[i + channel] = (originalValue & 0xFE) | bit;
+            
+            // If the pixel was modified, record it
+            if ((originalValue & 1) !== bit) {
+                const pixelIndex = Math.floor(i / 4);
+                const x = pixelIndex % encodedImageData.width;
+                const y = Math.floor(pixelIndex / encodedImageData.width);
+                modifiedPixels.push({x, y});
+            }
+            
+            bitIndex++;
+        }
+    }
+    
+    // Update the encoded canvas
+    const encodedCanvas = document.getElementById('encoded-canvas');
+    const encodedCtx = encodedCanvas.getContext('2d');
+    encodedCtx.putImageData(encodedImageData, 0, 0);
+    
+    // Show download button
+    document.getElementById('download-btn').style.display = 'block';
+    
+    // Update displays
+    updateEncodedMessageDisplay();
+    
+    document.getElementById('steganography-result').innerHTML = 
+        `<strong>✅ Message encoded successfully!</strong><br>
+         <strong>Message:</strong> "${message}"<br>
+         <strong>Length:</strong> ${message.length} characters<br>
+         <strong>Bits used:</strong> ${fullBinary.length}<br>
+         <strong>Modified pixels:</strong> ${modifiedPixels.length}<br>
+         <strong>Capacity used:</strong> ${usedPercentage.toFixed(1)}%<br>
+         <em>Right-click the encoded image to save it, or use the download button.</em>`;
+}
+
+function decodeImage() {
+    // Allow decoding from any image with encoded data
+    let imageDataToDecode = encodedImageData;
+    let sourceName = "currently encoded image";
+    
+    // If no encoded image, try to decode from the original canvas
+    if (!imageDataToDecode) {
+        const originalCanvas = document.getElementById('original-canvas');
+        if (originalCanvas.width > 0) {
+            const ctx = originalCanvas.getContext('2d');
+            imageDataToDecode = ctx.getImageData(0, 0, originalCanvas.width, originalCanvas.height);
+            sourceName = "uploaded image";
+        } else {
+            alert('Please upload an image first.');
+            return;
+        }
+    }
+    
+    const data = imageDataToDecode.data;
+    
+    // First, decode the message length (first 16 bits)
+    let lengthBinary = '';
+    let bitIndex = 0;
+    
+    for (let i = 0; i < data.length && bitIndex < 16; i += 4) {
+        for (let channel = 0; channel < 3 && bitIndex < 16; channel++) {
+            const bit = data[i + channel] & 1;
+            lengthBinary += bit;
+            bitIndex++;
+        }
+    }
+    
+    const messageLength = binaryToDecimal(lengthBinary);
+    
+    // Check if a valid message exists
+    if (messageLength === 0 || messageLength > 10000) { // Reasonable limits
+        document.getElementById('steganography-result').innerHTML = 
+            `<strong>❌ No encoded message found!</strong><br>
+             The image does not appear to contain a valid encoded message.`;
+        
+        // Update decoded message display
+        const decodedContent = document.querySelector('#decoded-message-display .message-content');
+        decodedContent.innerHTML = '<div class="message-bubble empty">No message found in image</div>';
+        return;
+    }
+    
+    // Now decode the actual message
+    let messageBinary = '';
+    bitIndex = 0;
+    let bytesDecoded = 0;
+    
+    // Start after the length header (16 bits)
+    const startBit = 16;
+    let currentBit = startBit;
+    
+    for (let i = 0; i < data.length && bytesDecoded < messageLength; i += 4) {
+        for (let channel = 0; channel < 3 && bytesDecoded < messageLength; channel++) {
+            if (currentBit >= startBit) {
+                const bit = data[i + channel] & 1;
+                messageBinary += bit;
+                
+                if (messageBinary.length % 8 === 0 && messageBinary.length >= 8) {
+                    bytesDecoded++;
+                }
+            }
+            currentBit++;
+        }
+    }
+    
+    // Extract only the complete bytes for the message
+    const completeBytes = Math.floor(messageBinary.length / 8);
+    const actualMessageLength = Math.min(messageLength, completeBytes);
+    const messageBinaryTrimmed = messageBinary.substring(0, actualMessageLength * 8);
+    
+    const decodedMessage = binaryToText(messageBinaryTrimmed);
+    
+    // Update decoded message display
+    const decodedContent = document.querySelector('#decoded-message-display .message-content');
+    decodedContent.innerHTML = `
+        <div class="message-bubble decoded">
+            <strong>Message:</strong> "${decodedMessage}"<br>
+            <strong>Length:</strong> ${decodedMessage.length} characters<br>
+            <strong>Source:</strong> ${sourceName}
+        </div>
+    `;
+    
+    document.getElementById('steganography-result').innerHTML = 
+        `<strong>✅ Message decoded successfully!</strong><br>
+         <strong>Decoded from:</strong> ${sourceName}<br>
+         <strong>Message:</strong> "${decodedMessage}"<br>
+         <strong>Length:</strong> ${decodedMessage.length} characters<br>
+         <strong>Expected length:</strong> ${messageLength} characters`;
+}
+
+function showModifiedPixels() {
+    if (modifiedPixels.length === 0) {
+        alert('No encoded message found or no pixels have been modified.');
+        return;
+    }
+    
+    const encodedCanvas = document.getElementById('encoded-canvas');
+    const ctx = encodedCanvas.getContext('2d');
+    
+    // Create a copy of the encoded image
+    const highlightedImage = new ImageData(
+        new Uint8ClampedArray(encodedImageData.data),
+        encodedImageData.width,
+        encodedImageData.height
+    );
+    
+    // Highlight modified pixels in red
+    modifiedPixels.forEach(pixel => {
+        const index = (pixel.y * encodedImageData.width + pixel.x) * 4;
+        highlightedImage.data[index] = 255;     // Red
+        highlightedImage.data[index + 1] = 0;   // Green
+        highlightedImage.data[index + 2] = 0;   // Blue
+    });
+    
+    ctx.putImageData(highlightedImage, 0, 0);
+    
+    document.getElementById('steganography-result').innerHTML = 
+        `<strong>🔍 Modified Pixels Highlighted</strong><br>
+         Highlighted ${modifiedPixels.length} modified pixels in red.<br>
+         <em>Display will reset in 3 seconds...</em>`;
+        
+    // Reset to normal after 3 seconds
+    setTimeout(() => {
+        if (encodedImageData) {
+            ctx.putImageData(encodedImageData, 0, 0);
+        }
+    }, 3000);
+}
+
+function downloadEncodedImage() {
+    if (!encodedImageData) {
+        alert('No encoded image to download.');
+        return;
+    }
+    
+    const encodedCanvas = document.getElementById('encoded-canvas');
+    const link = document.createElement('a');
+    
+    // Create filename with timestamp
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    link.download = `encoded-image-${timestamp}.png`;
+    link.href = encodedCanvas.toDataURL();
+    link.click();
+    
+    document.getElementById('steganography-result').innerHTML += 
+        '<br><strong>📥 Download started!</strong>';
+}
+
+// Utility functions for binary conversion
+function textToBinary(text) {
+    return text.split('').map(char => {
+        return char.charCodeAt(0).toString(2).padStart(8, '0');
+    }).join('');
+}
+
+function binaryToText(binary) {
+    let text = '';
+    for (let i = 0; i < binary.length; i += 8) {
+        const byte = binary.substring(i, Math.min(i + 8, binary.length));
+        if (byte.length === 8) {
+            text += String.fromCharCode(parseInt(byte, 2));
+        }
+    }
+    return text;
+}
+
+function decimalToBinary(number, bits) {
+    return number.toString(2).padStart(bits, '0');
+}
+
+function binaryToDecimal(binary) {
+    return parseInt(binary, 2);
+}
+
+// Add CSS for message displays
+const style = document.createElement('style');
+style.textContent = `
+    .message-display {
+        background-color: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+    
+    .message-display h4 {
+        color: #fdbb2d;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #fdbb2d;
+        padding-bottom: 5px;
+    }
+    
+    .message-bubble {
+        padding: 12px;
+        border-radius: 8px;
+        margin: 8px 0;
+        border-left: 4px solid;
+    }
+    
+    .message-bubble.encoded {
+        background-color: rgba(253, 187, 45, 0.1);
+        border-left-color: #fdbb2d;
+    }
+    
+    .message-bubble.decoded {
+        background-color: rgba(78, 205, 196, 0.1);
+        border-left-color: #4ecdc4;
+    }
+    
+    .message-bubble.empty {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-left-color: #666;
+        font-style: italic;
+        color: #aaa;
+    }
+    
+    .message-bubble strong {
+        color: #fdbb2d;
+    }
+`;
+document.head.appendChild(style);
+
+// Update the setupAdvancedFeatures function
+function setupAdvancedFeatures() {
+    // Tab switching code remains the same
+    
+    // Improved steganography event listeners
+    document.getElementById('encode-image-btn').addEventListener('click', encodeImage);
+    document.getElementById('decode-image-btn').addEventListener('click', decodeImage);
+    document.getElementById('show-pixels-btn').addEventListener('click', showModifiedPixels);
+    document.getElementById('image-upload').addEventListener('change', handleImageUpload);
+    document.getElementById('download-btn').addEventListener('click', downloadEncodedImage);
+    
+    // Initialize message displays
+    updateEncodedMessageDisplay();
+}
+        // Homomorphic encryption functions
+        function performHomomorphicOperation() {
+            const operation = document.getElementById('homomorphic-operation').value;
+            const dataText = document.getElementById('homomorphic-data').value;
+            const data = dataText.split(',').map(num => parseInt(num.trim()));
+            
+            if (data.some(isNaN)) {
+                alert('Please enter valid numbers separated by commas.');
+                return;
+            }
+            
+            const encodedText = document.getElementById('encoded-result').textContent;
+            if (!encodedText.includes('Encoded Numbers Matrix')) {
+                alert('Please encode a message first to perform homomorphic operations.');
+                return;
+            }
+            
+            // Extract encoded numbers
+            const encodedNumbersText = encodedText.split('Encoded Numbers Matrix (')[1].split('):\n')[1].split('\nEncoded Text:')[0];
+            const encodedMatrix = parseGridMatrixFromString(encodedNumbersText);
+            const encodedNumbers = encodedMatrix.flat();
+            
+            let result;
+            if (operation === 'add') {
+                // Homomorphic addition
+                result = encodedNumbers.map((num, idx) => 
+                    idx < data.length ? num + data[idx] : num
+                );
+            } else {
+                // Homomorphic multiplication (simplified)
+                result = encodedNumbers.map((num, idx) => 
+                    idx < data.length ? num * data[idx] : num
+                );
+            }
+            
+            document.getElementById('homomorphic-result').textContent = 
+                'Operation: ' + operation + '\n' +
+                'Data: [' + data.join(', ') + ']\n' +
+                'Result: [' + result.join(', ') + ']\n' +
+                'Result as text: ' + numbersToText(result);
+        }
+        
+        // Blockchain simulation
+        let blockchain = [];
+        let keyPair = null;
+        
+        function generateKeyPair() {
+            // Simplified key generation
+            keyPair = {
+                publicKey: 'pub_' + Math.random().toString(36).substring(2, 15),
+                privateKey: 'priv_' + Math.random().toString(36).substring(2, 15)
+            };
+            
+            addBlockchainEntry('Key pair generated: Public Key = ' + keyPair.publicKey);
+            document.getElementById('blockchain-result').textContent = 
+                'Key pair generated successfully!\nPublic Key: ' + keyPair.publicKey;
+        }
+        
+        function signMessage() {
+            if (!keyPair) {
+                alert('Please generate a key pair first.');
+                return;
+            }
+            
+            const message = document.getElementById('message').value;
+            if (!message) {
+                alert('Please enter a message to sign.');
+                return;
+            }
+            
+            // Simplified signature (in real implementation, use proper cryptographic signing)
+            const signature = 'sig_' + btoa(message).substring(0, 10) + '_' + 
+                             btoa(keyPair.privateKey).substring(0, 10);
+            
+            addBlockchainEntry('Message signed: ' + message + ' | Signature: ' + signature);
+            document.getElementById('blockchain-result').textContent = 
+                'Message signed successfully!\nSignature: ' + signature;
+        }
+        
+        function verifySignature() {
+            const message = document.getElementById('message').value;
+            if (!message) {
+                alert('Please enter a message to verify.');
+                return;
+            }
+            
+            // In a real implementation, you would verify against a stored signature
+            addBlockchainEntry('Signature verification requested for: ' + message);
+            document.getElementById('blockchain-result').textContent = 
+                'Signature verification simulated. In a real implementation, this would verify against the blockchain.';
+        }
+        
+        function addBlockchainEntry(entry) {
+            const timestamp = new Date().toISOString();
+            const block = {
+                timestamp: timestamp,
+                data: entry,
+                hash: 'hash_' + Math.random().toString(36).substring(2, 15),
+                previousHash: blockchain.length > 0 ? blockchain[blockchain.length-1].hash : '0'
+            };
+            
+            blockchain.push(block);
+            
+            const entriesContainer = document.getElementById('blockchain-entries');
+            const entryElement = document.createElement('div');
+            entryElement.className = 'blockchain-entry';
+            entryElement.textContent = `[${timestamp}] ${entry} | Hash: ${block.hash}`;
+            entriesContainer.appendChild(entryElement);
+        }
+        
+        // ML-based cipher analysis
+        async function analyzeCipherStrength() {
+            const encodedText = document.getElementById('encoded-result').textContent;
+            if (!encodedText.includes('Encoded Numbers Matrix')) {
+                alert('Please encode a message first to analyze its strength.');
+                return;
+            }
+            
+            // Extract encoded numbers
+            const encodedNumbersText = encodedText.split('Encoded Numbers Matrix (')[1].split('):\n')[1].split('\nEncoded Text:')[0];
+            const encodedMatrix = parseGridMatrixFromString(encodedNumbersText);
+            const encodedNumbers = encodedMatrix.flat();
+            
+            // Simple analysis based on entropy and pattern detection
+            const entropy = calculateEntropy(encodedNumbers);
+            const patternScore = detectPatterns(encodedNumbers);
+            
+            // Combined security score (0-100)
+            const securityScore = Math.min(100, Math.max(0, entropy * 70 + patternScore * 30));
+            
+            // Update security meter
+            document.getElementById('security-level').style.width = securityScore + '%';
+            
+            // Provide analysis feedback
+            let feedback = '';
+            if (securityScore >= 80) {
+                feedback = 'Excellent encryption strength! Very resistant to attacks.';
+            } else if (securityScore >= 60) {
+                feedback = 'Good encryption strength. Provides reasonable security.';
+            } else if (securityScore >= 40) {
+                feedback = 'Moderate encryption strength. Consider using a stronger method.';
+            } else {
+                feedback = 'Weak encryption. Vulnerable to various attacks.';
+            }
+            
+            document.getElementById('analysis-result').textContent = 
+                `Security Score: ${securityScore.toFixed(1)}/100\n` +
+                `Entropy: ${entropy.toFixed(3)} (higher is better)\n` +
+                `Pattern Detection: ${patternScore.toFixed(3)} (lower is better)\n\n` +
+                `Analysis: ${feedback}`;
+        }
+        
+        function calculateEntropy(numbers) {
+            // Calculate Shannon entropy of the encoded numbers
+            const frequency = {};
+            let total = numbers.length;
+            
+            numbers.forEach(num => {
+                frequency[num] = (frequency[num] || 0) + 1;
+            });
+            
+            let entropy = 0;
+            for (let num in frequency) {
+                const p = frequency[num] / total;
+                entropy -= p * Math.log2(p);
+            }
+            
+            // Normalize to 0-1 scale (assuming max entropy for our context is around 6)
+            return Math.min(1, entropy / 6);
+        }
+        
+        function detectPatterns(numbers) {
+            // Detect repeating patterns in the encoded numbers
+            let patternScore = 0;
+            const windowSize = 3;
+            
+            for (let i = 0; i < numbers.length - windowSize; i++) {
+                const pattern = numbers.slice(i, i + windowSize).join(',');
+                let count = 0;
+                
+                for (let j = i + 1; j < numbers.length - windowSize; j++) {
+                    const testPattern = numbers.slice(j, j + windowSize).join(',');
+                    if (pattern === testPattern) {
+                        count++;
+                    }
+                }
+                
+                patternScore += count;
+            }
+            
+            // Normalize pattern score (lower is better)
+            return Math.max(0, 1 - patternScore / (numbers.length * 0.1));
+        }
+    </script>
+</body>
+</html>

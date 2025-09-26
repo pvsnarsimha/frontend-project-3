@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Operations Visualizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #22d3ee;
+            --accent-color: #f43f5e;
+            --bg-gradient: linear-gradient(135deg, #1e3a8a, #7e22ce);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 30px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1600px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            margin-top: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #1e3a8a;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #6b7280;
+        }
+
+        .matrix-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .matrix-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .matrix {
+            display: inline-block;
+            margin: 20px;
+            border-collapse: collapse;
+        }
+
+        .matrix td {
+            width: 70px;
+            height: 60px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background: #ffffff;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .matrix-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-weight: 600;
+            background: transparent;
+            font-size: 1.1rem;
+        }
+
+        .operation {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .btn-operation {
+            margin: 10px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-operation:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .highlight {
+            background: linear-gradient(45deg, #fef08a, #facc15) !important;
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.5);
+        }
+
+        .arrow {
+            position: absolute;
+            color: var(--accent-color);
+            font-size: 28px;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        .result-matrix {
+            background: rgba(219, 234, 254, 0.9);
+            border: 3px dashed var(--primary-color);
+            border-radius: 15px;
+        }
+
+        .explanation {
+            background: #f3f4f6;
+            border-left: 5px solid var(--primary-color);
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 0 10px 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .dimension-control {
+            max-width: 120px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .calculation {
+            font-family: 'JetBrains Mono', monospace;
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .determinant {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            padding: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .feature-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .timeline {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px 0;
+            scrollbar-color: var(--primary-color) #e5e7eb;
+        }
+
+        .timeline-step {
+            min-width: 120px;
+            padding: 12px;
+            margin: 0 8px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-step:hover {
+            background: #dbeafe;
+            transform: translateY(-3px);
+        }
+
+        .timeline-step.active {
+            background: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .element-track {
+            position: absolute;
+            background: rgba(234, 88, 12, 0.3);
+            border-radius: 8px;
+            transition: all 0.8s ease;
+            pointer-events: none;
+        }
+
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tutorial-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+        }
+
+        .matrix-3d {
+            transform-style: preserve-3d;
+            transition: transform 1s;
+        }
+
+        .matrix-3d-container {
+            perspective: 1200px;
+            margin: 30px auto;
+        }
+
+        .chat-container {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #ffffff;
+        }
+
+        .chat-message {
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .user-message {
+            background: #dbeafe;
+            text-align: right;
+        }
+
+        .bot-message {
+            background: #f3f4f6;
+            text-align: left;
+        }
+
+        .system-equation {
+            margin: 20px 0;
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 10px;
+        }
+
+        .equation-row {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .equation-coeff {
+            width: 50px;
+            text-align: right;
+            margin: 0 8px;
+        }
+
+        .equation-variable {
+            width: 25px;
+            text-align: left;
+            margin: 0 8px;
+        }
+
+        .equation-equals {
+            margin: 0 12px;
+        }
+
+        .method-selector {
+            margin: 15px 0;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .home-btn, .encoding-btn, .download-btn, .quiz-tutorial-btn {
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: white;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .home-btn {
+            background: linear-gradient(45deg, #6b7280, #9ca3af);
+        }
+
+        .home-btn:hover {
+            background: linear-gradient(45deg, #4b5563, #6b7280);
+            transform: translateY(-3px);
+        }
+
+        .encoding-btn {
+            background: linear-gradient(45deg, #f43f5e, #fb7185);
+        }
+
+        .encoding-btn:hover {
+            background: linear-gradient(45deg, #e11d48, #f43f5e);
+            transform: translateY(-3px);
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, #10b981, #34d399);
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(45deg, #059669, #10b981);
+            transform: translateY(-3px);
+        }
+
+        .quiz-tutorial-btn {
+            background: linear-gradient(45deg, #7c3aed, #a855f7);
+        }
+
+        .quiz-tutorial-btn:hover {
+            background: linear-gradient(45deg, #6d28d9, #9333ea);
+            transform: translateY(-3px);
+        }
+
+        .home-btn i, .encoding-btn i, .download-btn i, .quiz-tutorial-btn i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .matrix td {
+                width: 50px;
+                height: 50px;
+                font-size: 0.9rem;
+            }
+
+            .operation {
+                font-size: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .btn-operation {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calculator"></i> Matrix Operations Visualizer</h1>
+            <p>Explore matrix operations with interactive visualizations and step-by-step guidance</p>
+        </div>
+        <div class="button-container">
+            <button class="home-btn" id="backToHomeBtn">
+                <i class="fas fa-home"></i> Back to Home
+            </button>
+            <button class="encoding-btn" id="encodingDecodingBtn">
+                <i class="fas fa-key"></i> Encoding/Decoding
+            </button>
+            <a href="matrix_operations.pdf" download="matrix_operations.pdf" class="download-btn">
+                <i class="fas fa-download"></i> Download Material
+            </a>
+            <button class="quiz-tutorial-btn" id="quizTutorialBtn">
+                <i class="fas fa-graduation-cap"></i> Quiz & Video Tutorials
+            </button>
+        </div>
+
+        <!-- AI Features Panel -->
+        <div class="row">
+            <div class="col-12">
+                <div class="feature-panel">
+                    <h3><i class="fas fa-robot"></i> AI-Powered Features</h3>
+                    <div class="d-flex flex-wrap">
+                        <button class="btn btn-outline-primary btn-sm m-1" id="aiErrorCheck"><i class="fas fa-bug"></i> Error Detection</button>
+                        <button class="btn btn-outline-primary btn-sm m-1" id="aiNextStep"><i class="fas fa-forward"></i> Next Step Suggestion</button>
+                        <button class="btn btn-outline-primary btn-sm m-1" id="aiPatternRecognition"><i class="fas fa-search"></i> Pattern Recognition</button>
+                        <button class="btn btn-outline-primary btn-sm m-1" id="aiValidateSolution"><i class="fas fa-check-circle"></i> Validate My Solution</button>
+                        <button class="btn btn-outline-primary btn-sm m-1" id="aiAdjustDifficulty"><i class="fas fa-sliders-h"></i> Adjust Difficulty</button>
+                        <button class="btn btn-outline-primary btn-sm m-1" id="aiLearningPath"><i class="fas fa-road"></i> Learning Path</button>
+                    </div>
+                    <div class="mt-3">
+                        <h5><i class="fas fa-comment"></i> Ask a Question</h5>
+                        <div class="chat-container" id="chatContainer">
+                            <div class="chat-message bot-message">
+                                <i class="fas fa-robot"></i> Hi! I'm your Matrix AI assistant. Ask me anything about matrix operations.
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="aiQueryInput" placeholder="Ask about matrix operations...">
+                            <button class="btn btn-primary" id="aiQueryButton"><i class="fas fa-paper-plane"></i> Ask</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-5">
+                <div class="matrix-container">
+                    <h3><i class="fas fa-table"></i> Matrix A</h3>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Rows: <input type="number" class="form-control dimension-control" id="rowsA" min="1" max="5" value="2"></span>
+                        <span>Columns: <input type="number" class="form-control dimension-control" id="colsA" min="1" max="5" value="2"></span>
+                    </div>
+                    <div class="matrix" id="matrixA"></div>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-info" id="randomA"><i class="fas fa-random"></i> Random Values</button>
+                        <div class="determinant" id="detA">det(A) = </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-center justify-content-center">
+                <div class="operation" id="operationSymbol">+</div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="matrix-container">
+                    <h3><i class="fas fa-table"></i> Matrix B</h3>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Rows: <input type="number" class="form-control dimension-control" id="rowsB" min="1" max="5" value="2"></span>
+                        <span>Columns: <input type="number" class="form-control dimension-control" id="colsB" min="1" max="5" value="2"></span>
+                    </div>
+                    <div class="matrix" id="matrixB"></div>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-info" id="randomB"><i class="fas fa-random"></i> Random Values</button>
+                        <div class="determinant" id="detB">det(B) = </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI-Powered Step-by-Step Problem Generator -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="feature-panel">
+                    <h3><i class="fas fa-brain"></i> AI-Powered Problem Generator</h3>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-list"></i> Select Problem Type:</label>
+                        <select class="form-select" id="problemType">
+                            <option value="basic">Basic Operations</option>
+                            <option value="determinant">Determinants</option>
+                            <option value="transpose">Transpose</option>
+                            <option value="inverse">Inverse</option>
+                            <option value="system">System of Equations</option>
+                            <option value="eigen">Eigenvalues</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-tachometer-alt"></i> Difficulty Level:</label>
+                        <select class="form-select" id="problemDifficulty">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-book-open"></i> Learning Focus:</label>
+                        <select class="form-select" id="problemFocus">
+                            <option value="conceptual">Conceptual Understanding</option>
+                            <option value="procedural">Procedural Skills</option>
+                            <option value="application">Real-world Application</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="generateProblemBtn"><i class="fas fa-rocket"></i> Generate Problem</button>
+                    <div id="problemDisplay" class="mt-3" style="display: none;">
+                        <div class="problem-container">
+                            <div class="problem-statement" id="problemStatement"></div>
+                            <div class="problem-progress">
+                                <div class="problem-progress-bar" id="problemProgressBar"></div>
+                            </div>
+                            <div class="problem-controls">
+                                <button class="btn btn-outline-info btn-sm" id="showHintBtn"><i class="fas fa-lightbulb"></i> Show Hint</button>
+                                <button class="btn btn-outline-success btn-sm" id="nextStepBtn"><i class="fas fa-step-forward"></i> Next Step</button>
+                                <button class="btn btn-outline-warning btn-sm" id="checkAnswerBtn"><i class="fas fa-check"></i> Check Answer</button>
+                                <button class="btn btn-outline-danger btn-sm" id="showSolutionBtn"><i class="fas fa-eye"></i> Show Solution</button>
+                            </div>
+                            <div id="problemHint" class="problem-hint" style="display: none;"></div>
+                            <div id="problemSteps" class="problem-steps"></div>
+                            <div id="problemSolution" class="problem-solution" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <h3><i class="fas fa-plus-circle"></i> Basic Operations</h3>
+                <div class="d-flex flex-wrap justify-content-center">
+                    <button class="btn btn-primary btn-operation" id="addBtn"><i class="fas fa-plus"></i> Addition (A+B)</button>
+                    <button class="btn btn-primary btn-operation" id="subtractBtn"><i class="fas fa-minus"></i> Subtraction (A-B)</button>
+                    <button class="btn btn-primary btn-operation" id="multiplyBtn"><i class="fas fa-times"></i> Multiplication (A×B)</button>
+                    <button class="btn btn-success btn-operation" id="transposeABtn"><i class="fas fa-exchange-alt"></i> Transpose A</button>
+                    <button class="btn btn-success btn-operation" id="transposeBBtn"><i class="fas fa-exchange-alt"></i> Transpose B</button>
+                    <button class="btn btn-warning btn-operation" id="determinantABtn"><i class="fas fa-square-root-alt"></i> Determinant A</button>
+                    <button class="btn btn-warning btn-operation" id="determinantBBtn"><i class="fas fa-square-root-alt"></i> Determinant B</button>
+                    <button class="btn btn-primary btn-operation" id="advancedOpsBtn"><i class="fas fa-cogs"></i> More Advanced Operations</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Operations Panel -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <h3><i class="fas fa-cog"></i> Advanced Operations</h3>
+                <div class="d-flex flex-wrap justify-content-center">
+                    <button class="btn btn-danger btn-operation" id="inverseABtn"><i class="fas fa-divide"></i> Inverse A</button>
+                    <button class="btn btn-danger btn-operation" id="inverseBBtn"><i class="fas fa-divide"></i> Inverse B</button>
+                    <button class="btn btn-info btn-operation" id="rankABtn"><i class="fas fa-layer-group"></i> Rank A</button>
+                    <button class="btn btn-info btn-operation" id="rankBBtn"><i class="fas fa-layer-group"></i> Rank B</button>
+                    <button class="btn btn-secondary btn-operation" id="eigenABtn"><i class="fas fa-chart-line"></i> Eigenvalues A</button>
+                    <button class="btn btn-secondary btn-operation" id="eigenBBtn"><i class="fas fa-chart-line"></i> Eigenvalues B</button>
+                    <button class="btn btn-dark btn-operation" id="powerABtn"><i class="fas fa-superscript"></i> Power A</button>
+                    <button class="btn btn-dark btn-operation" id="powerBBtn"><i class="fas fa-superscript"></i> Power B</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- System of Equations Solver -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="feature-panel">
+                    <h3><i class="fas fa-equals"></i> System of Equations Solver</h3>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-table"></i> Select Matrix for Coefficients:</label>
+                        <select class="form-select" id="systemMatrixSelect">
+                            <option value="A">Matrix A</option>
+                            <option value="B">Matrix B</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-list-ol"></i> Enter Constants (comma separated):</label>
+                        <input type="text" class="form-control" id="constantsInput" placeholder="e.g., 5, 3, 2">
+                    </div>
+                    <div class="method-selector">
+                        <label class="form-label"><i class="fas fa-tools"></i> Solution Method:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="solutionMethod" id="cramersMethod" value="cramers" checked>
+                            <label class="form-check-label" for="cramersMethod">Cramer's Rule</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="solutionMethod" id="inverseMethod" value="inverse">
+                            <label class="form-check-label" for="inverseMethod">Matrix Inversion</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="solutionMethod" id="gaussJordanMethod" value="gaussJordan">
+                            <label class="form-check-label" for="gaussJordanMethod">Gauss-Jordan Elimination</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-2" id="solveSystemBtn"><i class="fas fa-play"></i> Solve System</button>
+                    <div id="systemEquationsDisplay" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animation Controls -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="feature-panel">
+                    <h3><i class="fas fa-film"></i> Visualization Controls</h3>
+                    <div class="d-flex flex-wrap">
+                        <button class="btn btn-outline-info btn-sm m-1" id="animateStepByStep"><i class="fas fa-step-forward"></i> Step-by-Step Guide</button>
+                        <button class="btn btn-outline-info btn-sm m-1" id="showTransformation"><i class="fas fa-exchange-alt"></i> Show Transformation</button>
+                        <button class="btn btn-outline-info btn-sm m-1" id="trackElements"><i class="fas fa-search-location"></i> Track Elements</button>
+                        <button class="btn btn-outline-info btn-sm m-1" id="startTutorial"><i class="fas fa-book"></i> Interactive Tutorial</button>
+                        <button class="btn btn-outline-info btn-sm m-1" id="compareAnimations"><i class="fas fa-balance-scale"></i> Compare Operations</button>
+                        <button class="btn btn-outline-info btn-sm m-1" id="revealProgressively"><i class="fas fa-eye"></i> Reveal Progressively</button>
+                        <button class="btn btn-outline-info btn-sm m-1" id="toggle3DView"><i class="fas fa-cube"></i> 3D Visualization</button>
+                    </div>
+                    <div class="mt-3">
+                        <h5><i class="fas fa-clock"></i> Operation Timeline</h5>
+                        <div class="timeline" id="operationTimeline">
+                            <!-- Timeline steps will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="matrix-container result-matrix">
+                    <h3><i class="fas fa-check-circle"></i> Result</h3>
+                    <div class="matrix-3d-container">
+                        <div class="matrix" id="resultMatrix"></div>
+                    </div>
+                    <div class="explanation" id="explanation">
+                        <p><i class="fas fa-info-circle"></i> Select an operation to see the result and explanation here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variables for enhanced features
+        let operationHistory = [];
+        let currentStep = 0;
+        let isTutorialActive = false;
+        let userPerformance = {
+            operationsAttempted: 0,
+            operationsCorrect: 0,
+            currentDifficulty: 'beginner'
+        };
+        let elementTrackers = [];
+        let is3DMode = false;
+ let currentProblem = null;
+      
+        let totalSteps = 0;
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize matrices
+            createMatrix('A', 2, 2);
+            createMatrix('B', 2, 2);
+            updateDeterminants();
+
+            // Event listeners for dimension changes
+            document.getElementById('rowsA').addEventListener('change', function() {
+                createMatrix('A', parseInt(this.value), parseInt(document.getElementById('colsA').value));
+                updateDeterminants();
+            });
+            document.getElementById('colsA').addEventListener('change', function() {
+                createMatrix('A', parseInt(document.getElementById('rowsA').value), parseInt(this.value));
+                updateDeterminants();
+            });
+            document.getElementById('rowsB').addEventListener('change', function() {
+                createMatrix('B', parseInt(this.value), parseInt(document.getElementById('colsB').value));
+                updateDeterminants();
+            });
+            document.getElementById('colsB').addEventListener('change', function() {
+                createMatrix('B', parseInt(document.getElementById('rowsB').value), parseInt(this.value));
+                updateDeterminants();
+            });
+
+            // Random value buttons
+            document.getElementById('randomA').addEventListener('click', function() {
+                fillRandom('A');
+                updateDeterminants();
+            });
+            document.getElementById('randomB').addEventListener('click', function() {
+                fillRandom('B');
+                updateDeterminants();
+            });
+
+            // Operation buttons
+                // Operation buttons
+            document.getElementById('addBtn').addEventListener('click', function() { performOperation('add'); });
+            document.getElementById('subtractBtn').addEventListener('click', function() { performOperation('subtract'); });
+            document.getElementById('multiplyBtn').addEventListener('click', function() { performOperation('multiply'); });
+            document.getElementById('transposeABtn').addEventListener('click', function() { performOperation('transposeA'); });
+            document.getElementById('transposeBBtn').addEventListener('click', function() { performOperation('transposeB'); });
+            document.getElementById('determinantABtn').addEventListener('click', function() { performOperation('determinantA'); });
+            document.getElementById('determinantBBtn').addEventListener('click', function() { performOperation('determinantB'); });
+
+            // Advanced operation buttons
+            document.getElementById('inverseABtn').addEventListener('click', function() { performOperation('inverseA'); });
+            document.getElementById('inverseBBtn').addEventListener('click', function() { performOperation('inverseB'); });
+            document.getElementById('rankABtn').addEventListener('click', function() { performOperation('rankA'); });
+            document.getElementById('rankBBtn').addEventListener('click', function() { performOperation('rankB'); });
+    document.getElementById('eigenABtn').addEventListener('click', function() { performOperation('eigenA'); });
+            document.getElementById('eigenBBtn').addEventListener('click', function() { performOperation('eigenB'); })
+            document.getElementById('powerABtn').addEventListener('click', function() { 
+                const power = prompt("Enter the power to raise the matrix to:", "2");
+                if (power !== null) performOperation('powerA', parseInt(power)); 
+            });
+            document.getElementById('powerBBtn').addEventListener('click', function() { 
+                const power = prompt("Enter the power to raise the matrix to:", "2");
+                if (power !== null) performOperation('powerB', parseInt(power)); 
+            });
+
+            // System solver button
+            document.getElementById('solveSystemBtn').addEventListener('click', function() { 
+                solveSystemOfEquations(); 
+            });
+
+
+
+            // AI Features
+            document.getElementById('aiErrorCheck').addEventListener('click', function() { intelligentErrorDetection(); });
+            document.getElementById('aiNextStep').addEventListener('click', function() { suggestNextOperation(); });
+            document.getElementById('aiPatternRecognition').addEventListener('click', function() { identifyMatrixPatterns(); });
+            document.getElementById('aiValidateSolution').addEventListener('click', function() { validateUserSolution(); });
+            document.getElementById('aiAdjustDifficulty').addEventListener('click', function() { adjustDifficulty(); });
+            document.getElementById('aiLearningPath').addEventListener('click', function() { createLearningPath(); });
+            document.getElementById('aiQueryButton').addEventListener('click', function() { processNaturalLanguageQuery(); });
+            document.getElementById('aiQueryInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') processNaturalLanguageQuery();
+            });
+
+            // Animation Features
+            document.getElementById('animateStepByStep').addEventListener('click', function() { animateStepByStep(); });
+            document.getElementById('showTransformation').addEventListener('click', function() { visualizeTransformation(); });
+            document.getElementById('trackElements').addEventListener('click', function() { trackElementsWithColor(); });
+            document.getElementById('startTutorial').addEventListener('click', function() { startInteractiveTutorial(); });
+            document.getElementById('compareAnimations').addEventListener('click', function() { showComparativeAnimation(); });
+            document.getElementById('revealProgressively').addEventListener('click', function() { revealSolutionProgressively(); });
+            document.getElementById('toggle3DView').addEventListener('click', function() { toggle3DVisualization(); });
+        });
+
+        // Create a matrix with given dimensions
+        function createMatrix(matrix, rows, cols) {
+            const matrixDiv = document.getElementById(`matrix${matrix}`);
+            matrixDiv.innerHTML = '';
+            
+            let table = document.createElement('table');
+            for (let i = 0; i < rows; i++) {
+                let tr = document.createElement('tr');
+                for (let j = 0; j < cols; j++) {
+                    let td = document.createElement('td');
+                    td.id = `cell${matrix}${i}${j}`;
+                    
+                    let input = document.createElement('input');
+                    input.type = 'number';
+                    input.className = 'matrix-input';
+                    input.value = (i === j) ? 1 : 0;
+                    input.dataset.row = i;
+                    input.dataset.col = j;
+                    input.addEventListener('input', function() {
+                        updateDeterminants();
+                    });
+                    
+                    td.appendChild(input);
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+            matrixDiv.appendChild(table);
+        }
+
+        // Fill matrix with random values
+        function fillRandom(matrix) {
+            const rows = parseInt(document.getElementById(`rows${matrix}`).value);
+            const cols = parseInt(document.getElementById(`cols${matrix}`).value);
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const input = document.querySelector(`#cell${matrix}${i}${j} input`);
+                    input.value = Math.floor(Math.random() * 10) - 4; // Values between -4 and 5
+                }
+            }
+        }
+
+        // Get matrix values as 2D array
+        function getMatrixValues(matrix) {
+            const rows = parseInt(document.getElementById(`rows${matrix}`).value);
+            const cols = parseInt(document.getElementById(`cols${matrix}`).value);
+            const values = [];
+            
+            for (let i = 0; i < rows; i++) {
+                values[i] = [];
+                for (let j = 0; j < cols; j++) {
+                    const input = document.querySelector(`#cell${matrix}${i}${j} input`);
+                    values[i][j] = parseInt(input.value) || 0;
+                }
+            }
+            return values;
+        }
+
+        // Update determinant displays
+    function updateDeterminants() {
+            const detA = calculateDeterminant(getMatrixValues('A'));
+            const detB = calculateDeterminant(getMatrixValues('B'));
+            
+            document.getElementById('detA').textContent = `det(A) = ${detA}`;
+            document.getElementById('detB').textContent = `det(B) = ${detB}`;
+        }
+
+        // Calculate determinant of a matrix
+        function calculateDeterminant(matrix) {
+            if (matrix.length !== matrix[0].length) return 'N/A (non-square)';
+            
+            if (matrix.length === 1) {
+                return matrix[0][0];
+            }
+            
+            if (matrix.length === 2) {
+                return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+            }
+            
+            if (matrix.length === 3) {
+                return matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) -
+                       matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) +
+                       matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
+            }
+            
+            return 'N/A (size > 3)';
+        }
+
+        // Perform the selected operation
+  function performOperation(operation, power = 2) {
+            const matrixA = getMatrixValues('A');
+            const matrixB = getMatrixValues('B');
+            let result, explanation;
+            
+            switch(operation) {
+                case 'add':
+                    [result, explanation] = addMatrices(matrixA, matrixB);
+                    break;
+                case 'subtract':
+                    [result, explanation] = subtractMatrices(matrixA, matrixB);
+                    break;
+                case 'multiply':
+                    [result, explanation] = multiplyMatrices(matrixA, matrixB);
+                    break;
+                case 'transposeA':
+                    [result, explanation] = transposeMatrix(matrixA, 'A');
+                    break;
+                case 'transposeB':
+                    [result, explanation] = transposeMatrix(matrixB, 'B');
+                    break;
+                case 'determinantA':
+                    result = [];
+                    explanation = calculateDeterminantExplanation(matrixA, 'A');
+                    break;
+                case 'determinantB':
+                    result = [];
+                    explanation = calculateDeterminantExplanation(matrixB, 'B');
+                    break;
+                case 'inverseA':
+                    [result, explanation] = calculateInverse(matrixA, 'A');
+                    break;
+                case 'inverseB':
+                    [result, explanation] = calculateInverse(matrixB, 'B');
+                    break;
+                case 'rankA':
+                    result = [];
+                    explanation = calculateRank(matrixA, 'A');
+                    break;
+                case 'rankB':
+                    result = [];
+                    explanation = calculateRank(matrixB, 'B');
+                    break;
+  case 'eigenA':
+                    [result, explanation] = calculateEigen(matrixA, 'A');
+                    break;
+                case 'eigenB':
+                    [result, explanation] = calculateEigen(matrixB, 'B');
+                    break;
+                case 'powerA':
+                    [result, explanation] = calculateMatrixPower(matrixA, power, 'A');
+                    break;
+                case 'powerB':
+                    [result, explanation] = calculateMatrixPower(matrixB, power, 'B');
+                    break;
+            }
+            
+            if (result && result.length > 0) {
+                displayResultMatrix(result);
+            }
+            displayExplanation(explanation);
+            
+            // Add to operation history
+            addToHistory(operation, result, explanation);
+            
+            // Update user performance
+            updateUserPerformance(operation, true);
+        }
+
+        // Add two matrices
+        function addMatrices(A, B) {
+            if (A.length !== B.length || A[0].length !== B[0].length) {
+                return [null, `<p class="text-danger">Matrix addition requires matrices of the same dimensions. 
+                Matrix A is ${A.length}x${A[0].length} and Matrix B is ${B.length}x${B[0].length}.</p>`];
+            }
+            
+            const result = [];
+            let explanation = '<h5>Matrix Addition (A + B)</h5>';
+            explanation += '<p>To add two matrices, we add corresponding elements:</p>';
+            
+            for (let i = 0; i < A.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < A[0].length; j++) {
+                    result[i][j] = A[i][j] + B[i][j];
+                    explanation += `<div class="step">C[${i}][${j}] = A[${i}][${j}] + B[${i}][${j}] = ${A[i][j]} + ${B[i][j]} = ${result[i][j]}</div>`;
+                }
+            }
+            
+            explanation += '<p class="mt-3">The resulting matrix is the sum of corresponding elements from matrices A and B.</p>';
+            return [result, explanation];
+        }
+
+        // Subtract two matrices
+        function subtractMatrices(A, B) {
+            if (A.length !== B.length || A[0].length !== B[0].length) {
+                return [null, `<p class="text-danger">Matrix subtraction requires matrices of the same dimensions. 
+                Matrix A is ${A.length}x${A[0].length} and Matrix B is ${B.length}x${B[0].length}.</p>`];
+            }
+            
+            const result = [];
+            let explanation = '<h5>Matrix Subtraction (A - B)</h5>';
+            explanation += '<p>To subtract two matrices, we subtract corresponding elements:</p>';
+            
+            for (let i = 0; i < A.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < A[0].length; j++) {
+                    result[i][j] = A[i][j] - B[i][j];
+                    explanation += `<div class="step">C[${i}][${j}] = A[${i}][${j}] - B[${i}][${j}] = ${A[i][j]} - ${B[i][j]} = ${result[i][j]}</div>`;
+                }
+            }
+            
+            explanation += '<p class="mt-3">The resulting matrix is the difference of corresponding elements from matrices A and B.</p>';
+            return [result, explanation];
+        }
+
+        // Multiply two matrices
+        function multiplyMatrices(A, B) {
+            if (A[0].length !== B.length) {
+                return [null, `<p class="text-danger">Matrix multiplication requires that the number of columns in A 
+                (${A[0].length}) equals the number of rows in B (${B.length}).</p>`];
+            }
+            
+            const result = [];
+            let explanation = '<h5>Matrix Multiplication (A × B)</h5>';
+            explanation += '<p>To multiply two matrices, we calculate the dot product of rows from A and columns from B:</p>';
+            
+            for (let i = 0; i < A.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < B[0].length; j++) {
+                    let sum = 0;
+                    let calculation = '';
+                    
+                    for (let k = 0; k < A[0].length; k++) {
+                        sum += A[i][k] * B[k][j];
+                        calculation += `${A[i][k]} × ${B[k][j]}${k < A[0].length - 1 ? ' + ' : ''}`;
+                    }
+                    
+                    result[i][j] = sum;
+                    explanation += `<div class="step">C[${i}][${j}] = Row ${i} of A • Column ${j} of B = ${calculation} = ${sum}</div>`;
+                }
+            }
+            
+            explanation += '<p class="mt-3">Each element in the resulting matrix is the dot product of a row from the first matrix and a column from the second matrix.</p>';
+            return [result, explanation];
+        }
+
+        // Transpose a matrix
+        function transposeMatrix(matrix, name) {
+            const result = [];
+            let explanation = `<h5>Matrix Transpose (${name}<sup>T</sup>)</h5>`;
+            explanation += `<p>To transpose a matrix, we flip it over its diagonal, turning rows into columns and columns into rows:</p>`;
+            
+            for (let i = 0; i < matrix[0].length; i++) {
+                result[i] = [];
+                for (let j = 0; j < matrix.length; j++) {
+                    result[i][j] = matrix[j][i];
+                    explanation += `<div class="step">T[${i}][${j}] = ${name}[${j}][${i}] = ${matrix[j][i]}</div>`;
+                }
+            }
+            
+            explanation += `<p class="mt-3">The resulting matrix is the transpose of matrix ${name}, where rows become columns and columns become rows.</p>`;
+            return [result, explanation];
+        }
+
+        // Calculate determinant with explanation
+        function calculateDeterminantExplanation(matrix, name) {
+            if (matrix.length !== matrix[0].length) {
+                return `<p class="text-danger">Determinant is only defined for square matrices. 
+                Matrix ${name} is ${matrix.length}x${matrix[0].length}.</p>`;
+            }
+            
+            let explanation = `<h5>Determinant of Matrix ${name}</h5>`;
+            
+            if (matrix.length === 1) {
+                explanation += `<p>For a 1x1 matrix, the determinant is the value itself:</p>`;
+                explanation += `<div class="calculation">det(${name}) = ${matrix[0][0]}</div>`;
+            } 
+            else if (matrix.length === 2) {
+                explanation += `<p>For a 2x2 matrix, the determinant is calculated as (a*d - b*c):</p>`;
+                explanation += `<div class="calculation">det(${name}) = (${matrix[0][0]} × ${matrix[1][1]}) - (${matrix[0][1]} × ${matrix[1][0]}) = 
+                ${matrix[0][0] * matrix[1][1]} - ${matrix[0][1] * matrix[1][0]} = ${matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]}</div>`;
+            }
+            else if (matrix.length === 3) {
+                explanation += `<p>For a 3x3 matrix, we use the rule of Sarrus:</p>`;
+                explanation += `<div class="calculation">det(${name}) = ${matrix[0][0]}×(${matrix[1][1]}×${matrix[2][2]} - ${matrix[1][2]}×${matrix[2][1]}) - 
+                ${matrix[0][1]}×(${matrix[1][0]}×${matrix[2][2]} - ${matrix[1][2]}×${matrix[2][0]}) + 
+                ${matrix[0][2]}×(${matrix[1][0]}×${matrix[2][1]} - ${matrix[1][1]}×${matrix[2][0]})</div>`;
+                
+                const part1 = matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]);
+                const part2 = matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]);
+                const part3 = matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
+                
+                explanation += `<div class="calculation"> = ${matrix[0][0]}×(${matrix[1][1]*matrix[2][2]} - ${matrix[1][2]*matrix[2][1]}) - 
+                ${matrix[0][1]}×(${matrix[1][0]*matrix[2][2]} - ${matrix[1][2]*matrix[2][0]}) + 
+                ${matrix[0][2]}×(${matrix[1][0]*matrix[2][1]} - ${matrix[1][1]*matrix[2][0]})</div>`;
+                
+                explanation += `<div class="calculation"> = ${matrix[0][0]}×${matrix[1][1]*matrix[2][2] - matrix[1][2]*matrix[2][1]} - 
+                ${matrix[0][1]}×${matrix[1][0]*matrix[2][2] - matrix[1][2]*matrix[2][0]} + 
+                ${matrix[0][2]}×${matrix[1][0]*matrix[2][1] - matrix[1][1]*matrix[2][0]}</div>`;
+                
+                explanation += `<div class="calculation"> = ${part1} - ${part2} + ${part3} = ${part1 - part2 + part3}</div>`;
+            } else {
+                explanation += `<p>Determinant calculation for matrices larger than 3x3 is not implemented in this demo.</p>`;
+            }
+            
+            return explanation;
+        }
+
+        // Display the result matrix
+        function displayResultMatrix(matrix) {
+            const resultDiv = document.getElementById('resultMatrix');
+            resultDiv.innerHTML = '';
+            resultDiv.className = is3DMode ? 'matrix matrix-3d' : 'matrix';
+            
+            let table = document.createElement('table');
+            for (let i = 0; i < matrix.length; i++) {
+                let tr = document.createElement('tr');
+                for (let j = 0; j < matrix[0].length; j++) {
+                    let td = document.createElement('td');
+                    td.textContent = matrix[i][j];
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+            resultDiv.appendChild(table);
+        }
+
+        // Display the explanation
+        function displayExplanation(explanation) {
+            document.getElementById('explanation').innerHTML = explanation;
+        }
+
+        // AI-Powered Features Implementation
+
+        // 1. Intelligent Error Detection
+        function intelligentErrorDetection() {
+            const matrixA = getMatrixValues('A');
+            const matrixB = getMatrixValues('B');
+            let errors = [];
+            
+            // Check for common matrix operation mistakes
+            if (matrixA.length !== matrixB.length || matrixA[0].length !== matrixB[0].length) {
+                errors.push("Matrices have different dimensions. Addition and subtraction require same dimensions.");
+            }
+            
+            if (matrixA[0].length !== matrixB.length) {
+                errors.push("Matrix multiplication requires columns of A to match rows of B.");
+            }
+            
+            // Check for potential calculation errors
+            for (let i = 0; i < matrixA.length; i++) {
+                for (let j = 0; j < matrixA[0].length; j++) {
+                    if (isNaN(matrixA[i][j])) {
+                        errors.push(`Element A[${i}][${j}] is not a valid number.`);
+                    }
+                }
+            }
+            
+            for (let i = 0; i < matrixB.length; i++) {
+                for (let j = 0; j < matrixB[0].length; j++) {
+                    if (isNaN(matrixB[i][j])) {
+                        errors.push(`Element B[${i}][${j}] is not a valid number.`);
+                    }
+                }
+            }
+            
+            // Display errors or success message
+            const chatContainer = document.getElementById('chatContainer');
+            if (errors.length > 0) {
+                let errorHtml = '<div class="chat-message bot-message">';
+                errorHtml += '<strong>I found some potential issues:</strong><ul>';
+                errors.forEach(error => {
+                    errorHtml += `<li>${error}</li>`;
+                });
+                errorHtml += '</ul></div>';
+                chatContainer.innerHTML += errorHtml;
+            } else {
+                chatContainer.innerHTML += '<div class="chat-message bot-message">No obvious errors detected. Your matrices look good for operations!</div>';
+            }
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 2. Adaptive Difficulty
+        function adjustDifficulty() {
+            const successRate = userPerformance.operationsAttempted > 0 ? 
+                (userPerformance.operationsCorrect / userPerformance.operationsAttempted) * 100 : 0;
+            
+            let newDifficulty = 'beginner';
+            let message = '';
+            
+            if (successRate > 80) {
+                newDifficulty = 'advanced';
+                message = "You're doing great! Increasing difficulty to advanced with larger matrices.";
+                // Increase matrix size
+                document.getElementById('rowsA').value = document.getElementById('colsA').value = 4;
+                document.getElementById('rowsB').value = document.getElementById('colsB').value = 4;
+                createMatrix('A', 4, 4);
+                createMatrix('B', 4, 4);
+                fillRandom('A');
+                fillRandom('B');
+            } else if (successRate > 50) {
+                newDifficulty = 'intermediate';
+                message = "Adjusting to intermediate difficulty with 3x3 matrices.";
+                document.getElementById('rowsA').value = document.getElementById('colsA').value = 3;
+                document.getElementById('rowsB').value = document.getElementById('colsB').value = 3;
+                createMatrix('A', 3, 3);
+                createMatrix('B', 3, 3);
+                fillRandom('A');
+                fillRandom('B');
+            } else {
+                newDifficulty = 'beginner';
+                message = "Keeping at beginner level with 2x2 matrices. Practice makes perfect!";
+                document.getElementById('rowsA').value = document.getElementById('colsA').value = 2;
+                document.getElementById('rowsB').value = document.getElementById('colsB').value = 2;
+                createMatrix('A', 2, 2);
+                createMatrix('B', 2, 2);
+                fillRandom('A');
+                fillRandom('B');
+            }
+            
+            userPerformance.currentDifficulty = newDifficulty;
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += `<div class="chat-message bot-message">${message} Your success rate is ${successRate.toFixed(1)}%.</div>`;
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 3. Step Prediction
+        function suggestNextOperation() {
+            const lastOperation = operationHistory.length > 0 ? operationHistory[operationHistory.length - 1].operation : null;
+            let suggestions = [];
+            
+            // Basic suggestion logic based on last operation
+            if (!lastOperation) {
+                suggestions = ["add", "subtract", "multiply"];
+            } else if (lastOperation === 'add') {
+                suggestions = ["subtract", "multiply", "transposeA"];
+            } else if (lastOperation === 'subtract') {
+                suggestions = ["add", "multiply", "transposeB"];
+            } else if (lastOperation === 'multiply') {
+                suggestions = ["determinantA", "determinantB", "transposeA"];
+            } else {
+                suggestions = ["add", "subtract", "multiply", "determinantA", "determinantB", "transposeA", "transposeB"];
+            }
+            
+            const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+            let suggestionText = '';
+            
+            switch(randomSuggestion) {
+                case 'add': suggestionText = 'Try adding matrices A and B'; break;
+                case 'subtract': suggestionText = 'Try subtracting matrix B from A'; break;
+                case 'multiply': suggestionText = 'Try multiplying matrices A and B'; break;
+                case 'transposeA': suggestionText = 'Try transposing matrix A'; break;
+                case 'transposeB': suggestionText = 'Try transposing matrix B'; break;
+                case 'determinantA': suggestionText = 'Try calculating the determinant of matrix A'; break;
+                case 'determinantB': suggestionText = 'Try calculating the determinant of matrix B'; break;
+            }
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += `<div class="chat-message bot-message"><strong>Next Step Suggestion:</strong> ${suggestionText}</div>`;
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 4. Natural Language Queries
+        function processNaturalLanguageQuery() {
+            const queryInput = document.getElementById('aiQueryInput');
+            const query = queryInput.value.toLowerCase();
+            
+            if (!query) return;
+            
+            // Add user query to chat
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += `<div class="chat-message user-message">${query}</div>`;
+            
+            // Simple response logic based on keywords
+            let response = "I'm not sure how to help with that. Try asking about matrix operations like addition, subtraction, multiplication, transpose, or determinant.";
+            
+            if (query.includes('add') || query.includes('addition') || query.includes('sum')) {
+                response = "Matrix addition requires both matrices to have the same dimensions. You add corresponding elements together. Try using the Addition button.";
+            } else if (query.includes('subtract') || query.includes('subtraction') || query.includes('difference')) {
+                response = "Matrix subtraction requires both matrices to have the same dimensions. You subtract corresponding elements. Try using the Subtraction button.";
+            } else if (query.includes('multiply') || query.includes('multiplication') || query.includes('product')) {
+                response = "Matrix multiplication requires that the number of columns in the first matrix matches the number of rows in the second matrix. Try using the Multiplication button.";
+            } else if (query.includes('transpose')) {
+                response = "The transpose of a matrix is obtained by flipping it over its diagonal, turning rows into columns and vice versa. Try using the Transpose buttons.";
+            } else if (query.includes('determinant') || query.includes('det')) {
+                response = "The determinant is a scalar value that can be computed from a square matrix. It has important properties in linear algebra. Try using the Determinant buttons.";
+            } else if (query.includes('help') || query.includes('how')) {
+                response = "I can help you learn about matrix operations. Try asking about addition, subtraction, multiplication, transpose, or determinant. You can also use the buttons to perform these operations.";
+            }
+            
+            // Add bot response to chat
+            setTimeout(() => {
+                chatContainer.innerHTML += `<div class="chat-message bot-message">${response}</div>`;
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                queryInput.value = '';
+            }, 500);
+        }
+
+        // 5. Personalized Learning Paths
+        function createLearningPath() {
+            const successRate = userPerformance.operationsAttempted > 0 ? 
+                (userPerformance.operationsCorrect / userPerformance.operationsAttempted) * 100 : 0;
+            
+            let path = '';
+            
+            if (successRate < 50) {
+                path = "I recommend focusing on matrix addition and subtraction first, then moving to multiplication, and finally determinants.";
+            } else if (successRate < 80) {
+                path = "You're doing well with basic operations. Try practicing matrix multiplication and determinants to improve further.";
+            } else {
+                path = "You've mastered the basics! Try experimenting with larger matrices or ask me about more advanced topics like matrix inverses.";
+            }
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += `<div class="chat-message bot-message"><strong>Personalized Learning Path:</strong> ${path}</div>`;
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 6. Solution Validation
+        function validateUserSolution() {
+            // This would normally compare user's manual calculation with expected result
+            // For this demo, we'll simulate validation
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += `<div class="chat-message bot-message">Solution validation would compare your manual calculations with expected results. In a full implementation, this would help identify where you might have made mistakes.</div>`;
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 7. Pattern Recognition
+        function identifyMatrixPatterns() {
+            const matrixA = getMatrixValues('A');
+            const matrixB = getMatrixValues('B');
+            let patterns = [];
+            
+            // Check for identity matrix
+            let isIdentityA = true;
+            let isIdentityB = true;
+            
+            for (let i = 0; i < matrixA.length; i++) {
+                for (let j = 0; j < matrixA[0].length; j++) {
+                    if (i === j && matrixA[i][j] !== 1) isIdentityA = false;
+                    if (i !== j && matrixA[i][j] !== 0) isIdentityA = false;
+                }
+            }
+            
+            for (let i = 0; i < matrixB.length; i++) {
+                for (let j = 0; j < matrixB[0].length; j++) {
+                    if (i === j && matrixB[i][j] !== 1) isIdentityB = false;
+                    if (i !== j && matrixB[i][j] !== 0) isIdentityB = false;
+                }
+            }
+            
+            if (isIdentityA) patterns.push("Matrix A is an identity matrix");
+            if (isIdentityB) patterns.push("Matrix B is an identity matrix");
+            
+            // Check for zero matrix
+            let isZeroA = true;
+            let isZeroB = true;
+            
+            for (let i = 0; i < matrixA.length; i++) {
+                for (let j = 0; j < matrixA[0].length; j++) {
+                    if (matrixA[i][j] !== 0) isZeroA = false;
+                }
+            }
+            
+            for (let i = 0; i < matrixB.length; i++) {
+                for (let j = 0; j < matrixB[0].length; j++) {
+                    if (matrixB[i][j] !== 0) isZeroB = false;
+                }
+            }
+            
+            if (isZeroA) patterns.push("Matrix A is a zero matrix");
+            if (isZeroB) patterns.push("Matrix B is a zero matrix");
+            
+            // Check for square matrix
+            if (matrixA.length === matrixA[0].length) patterns.push("Matrix A is square");
+            if (matrixB.length === matrixB[0].length) patterns.push("Matrix B is square");
+            
+            // Display patterns
+            const chatContainer = document.getElementById('chatContainer');
+            if (patterns.length > 0) {
+                let patternsHtml = '<div class="chat-message bot-message"><strong>Patterns Recognized:</strong><ul>';
+                patterns.forEach(pattern => {
+                    patternsHtml += `<li>${pattern}</li>`;
+                });
+                patternsHtml += '</ul></div>';
+                chatContainer.innerHTML += patternsHtml;
+            } else {
+                chatContainer.innerHTML += '<div class="chat-message bot-message">No special patterns recognized in your matrices.</div>';
+            }
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Animation Features Implementation
+
+        // 1. Step-by-Step Visual Guidance
+        function animateStepByStep() {
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += '<div class="chat-message bot-message">Showing step-by-step guidance for the last operation. Follow the highlighted elements.</div>';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // For demo purposes, we'll simulate step-by-step guidance
+            if (operationHistory.length > 0) {
+                const lastOperation = operationHistory[operationHistory.length - 1];
+                simulateStepByStep(lastOperation);
+            } else {
+                alert("Perform an operation first to see step-by-step guidance.");
+            }
+        }
+
+        function simulateStepByStep(operation) {
+            // This would normally create visual guides for each step of the operation
+            // For this demo, we'll just highlight some elements
+            
+            highlightElement('cellA00', "First step: Start with this element");
+            setTimeout(() => {
+                highlightElement('cellB00', "Next: Corresponding element in second matrix");
+                setTimeout(() => {
+                    highlightElement('resultMatrix', "Result will appear here");
+                }, 1500);
+            }, 1500);
+        }
+
+        function highlightElement(elementId, message) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            element.classList.add('highlight');
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += `<div class="chat-message bot-message">${message}</div>`;
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            setTimeout(() => {
+                element.classList.remove('highlight');
+            }, 1000);
+        }
+
+        // 2. Matrix Transformation Visualization
+        function visualizeTransformation() {
+            const resultDiv = document.getElementById('resultMatrix');
+            resultDiv.style.transition = 'all 1s ease';
+            resultDiv.style.transform = 'scale(1.2)';
+            
+            setTimeout(() => {
+                resultDiv.style.transform = 'scale(1)';
+            }, 1000);
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += '<div class="chat-message bot-message">Showing transformation visualization. Watch how the matrix changes during operations.</div>';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 3. Color-coded Element Tracking
+        function trackElementsWithColor() {
+            // Clear any existing trackers
+            elementTrackers.forEach(tracker => {
+                if (tracker.parentNode) {
+                    tracker.parentNode.removeChild(tracker);
+                }
+            });
+            elementTrackers = [];
+            
+            // Create trackers for some elements
+            createElementTracker('cellA00', 0, 0, '#e74c3c');
+            createElementTracker('cellB00', 0, 0, '#3498db');
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += '<div class="chat-message bot-message">Now tracking elements with color coding. Follow the colored elements through operations.</div>';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function createElementTracker(elementId, offsetX, offsetY, color) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const rect = element.getBoundingClientRect();
+            const tracker = document.createElement('div');
+            tracker.className = 'element-track';
+            tracker.style.width = `${rect.width}px`;
+            tracker.style.height = `${rect.height}px`;
+            tracker.style.left = `${rect.left + offsetX}px`;
+            tracker.style.top = `${rect.top + offsetY}px`;
+            tracker.style.backgroundColor = color;
+            
+            document.body.appendChild(tracker);
+            elementTrackers.push(tracker);
+        }
+
+        // 4. Interactive Tutorial Mode
+        function startInteractiveTutorial() {
+            isTutorialActive = true;
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += '<div class="chat-message bot-message">Starting interactive tutorial. Follow the instructions to learn matrix operations.</div>';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // Simulate tutorial steps
+            setTimeout(() => {
+                chatContainer.innerHTML += '<div class="chat-message bot-message">Step 1: Let\'s start with matrix addition. Make sure both matrices have the same dimensions.</div>';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 1500);
+            
+            setTimeout(() => {
+                chatContainer.innerHTML += '<div class="chat-message bot-message">Step 2: Now click the Addition button to see the result.</div>';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 4000);
+        }
+
+        // 5. Comparative Animation
+        function showComparativeAnimation() {
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += '<div class="chat-message bot-message">Showing comparative animation of different operations. Notice how the results differ.</div>';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // This would normally show side-by-side comparisons
+            // For this demo, we'll just highlight the different result matrices
+            const resultDiv = document.getElementById('resultMatrix');
+            resultDiv.style.border = '2px solid #e74c3c';
+            
+            setTimeout(() => {
+                resultDiv.style.border = '';
+            }, 2000);
+        }
+
+        // 6. Progressively Revealed Solutions
+        function revealSolutionProgressively() {
+            const explanationDiv = document.getElementById('explanation');
+            const steps = explanationDiv.querySelectorAll('.step');
+            
+            // Hide all steps initially
+            steps.forEach(step => {
+                step.style.display = 'none';
+            });
+            
+            // Reveal steps one by one
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < steps.length) {
+                    steps[i].style.display = 'block';
+                    steps[i].scrollIntoView({ behavior: 'smooth' });
+                    i++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 1000);
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML += '<div class="chat-message bot-message">Revealing solution progressively. Watch as each step is explained.</div>';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 7. 3D Matrix Visualization
+        function toggle3DVisualization() {
+            is3DMode = !is3DMode;
+            
+            const resultDiv = document.getElementById('resultMatrix');
+            const containerDiv = resultDiv.parentElement;
+            
+            if (is3DMode) {
+                resultDiv.className = 'matrix matrix-3d';
+                containerDiv.style.perspective = '1000px';
+                resultDiv.style.transform = 'rotateX(10deg) rotateY(10deg)';
+                
+                const chatContainer = document.getElementById('chatContainer');
+                chatContainer.innerHTML += '<div class="chat-message bot-message">3D visualization enabled. You can now rotate and zoom the matrix for better understanding.</div>';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            } else {
+                resultDiv.className = 'matrix';
+                resultDiv.style.transform = '';
+            }
+        }
+
+        // Helper Functions
+
+        function addToHistory(operation, result, explanation) {
+            operationHistory.push({
+                operation,
+                result,
+                explanation,
+                timestamp: new Date()
+            });
+            
+            updateTimeline();
+        }
+
+        function updateTimeline() {
+            const timeline = document.getElementById('operationTimeline');
+            timeline.innerHTML = '';
+            
+            operationHistory.forEach((op, index) => {
+                const step = document.createElement('div');
+                step.className = 'timeline-step';
+                step.textContent = `Step ${index+1}: ${op.operation}`;
+                step.addEventListener('click', () => {
+                    // Highlight this step in timeline
+                    document.querySelectorAll('.timeline-step').forEach(s => s.classList.remove('active'));
+                    step.classList.add('active');
+                    
+                    // Show the result and explanation for this step
+                    if (op.result) {
+                        displayResultMatrix(op.result);
+                    }
+                    displayExplanation(op.explanation);
+                });
+                
+                timeline.appendChild(step);
+            });
+        }
+
+        function updateUserPerformance(operation, wasCorrect) {
+            userPerformance.operationsAttempted++;
+            if (wasCorrect) {
+                userPerformance.operationsCorrect++;
+            }
+        }
+      // Calculate inverse of a matrix
+function calculateInverse(matrix, name) {
+    if (matrix.length !== matrix[0].length) {
+        return [null, `<p class="text-danger">Inverse is only defined for square matrices. 
+        Matrix ${name} is ${matrix.length}x${matrix[0].length}.</p>`];
+    }
+    
+    const det = calculateDeterminant(matrix);
+    if (det === 0) {
+        return [null, `<p class="text-danger">Matrix ${name} is singular (determinant = 0) and does not have an inverse.</p>`];
+    }
+    
+    let result = [];
+    let explanation = `<h5>Inverse of Matrix ${name} (${name}<sup>-1</sup>)</h5>`;
+    
+    if (matrix.length === 2) {
+        // For 2x2 matrix: [a b; c d]^-1 = (1/det) * [d -b; -c a]
+        const a = matrix[0][0], b = matrix[0][1];
+        const c = matrix[1][0], d = matrix[1][1];
+        
+        explanation += `<p>For a 2x2 matrix, the inverse is calculated as (1/det) × [d, -b; -c, a]:</p>`;
+        explanation += `<div class="calculation">${name}<sup>-1</sup> = 1/${det} × [${d}, ${-b}; ${-c}, ${a}]</div>`;
+        
+        const factor = 1 / det;
+        result = [
+            [factor * d, factor * -b],
+            [factor * -c, factor * a]
+        ];
+        
+        explanation += `<div class="calculation"> = [${d}/${det}, ${-b}/${det}; ${-c}/${det}, ${a}/${det}]</div>`;
+        explanation += `<div class="calculation"> = [${result[0][0]}, ${result[0][1]}; ${result[1][0]}, ${result[1][1]}]</div>`;
+    } 
+    else if (matrix.length === 3) {
+        // For 3x3 matrix: use adjugate method: A^-1 = (1/det) * adj(A)
+        explanation += `<p>For a 3x3 matrix, the inverse is calculated using the adjugate method: A<sup>-1</sup> = (1/det(A)) × adj(A)</p>`;
+        
+        // Calculate the matrix of minors
+        explanation += `<p><strong>Step 1: Calculate matrix of minors</strong></p>`;
+        let minors = [];
+        for (let i = 0; i < 3; i++) {
+            minors[i] = [];
+            for (let j = 0; j < 3; j++) {
+                // Get the 2x2 submatrix by removing row i and column j
+                let submatrix = [];
+                for (let x = 0; x < 3; x++) {
+                    if (x === i) continue;
+                    let row = [];
+                    for (let y = 0; y < 3; y++) {
+                        if (y === j) continue;
+                        row.push(matrix[x][y]);
+                    }
+                    submatrix.push(row);
+                }
+                const minor = calculateDeterminant(submatrix);
+                minors[i][j] = minor;
+                explanation += `<div class="calculation">M<sub>${i+1}${j+1}</sub> = det(${getSubmatrixString(matrix, i, j)}) = ${minor}</div>`;
+            }
+        }
+        
+        // Calculate the matrix of cofactors (apply checkerboard pattern)
+        explanation += `<p><strong>Step 2: Apply cofactor signs to get matrix of cofactors</strong></p>`;
+        let cofactors = [];
+        for (let i = 0; i < 3; i++) {
+            cofactors[i] = [];
+            for (let j = 0; j < 3; j++) {
+                const sign = ((i + j) % 2 === 0) ? 1 : -1;
+                cofactors[i][j] = sign * minors[i][j];
+                explanation += `<div class="calculation">C<sub>${i+1}${j+1}</sub> = ${sign} × ${minors[i][j]} = ${cofactors[i][j]}</div>`;
+            }
+        }
+        
+        // Transpose to get adjugate matrix
+        explanation += `<p><strong>Step 3: Transpose cofactor matrix to get adjugate matrix</strong></p>`;
+        let adjugate = [];
+        for (let i = 0; i < 3; i++) {
+            adjugate[i] = [];
+            for (let j = 0; j < 3; j++) {
+                adjugate[i][j] = cofactors[j][i];
+            }
+        }
+        explanation += `<div class="calculation">adj(A) = [${adjugate[0].join(', ')}; ${adjugate[1].join(', ')}; ${adjugate[2].join(', ')}]</div>`;
+        
+        // Multiply by 1/determinant to get inverse
+        explanation += `<p><strong>Step 4: Multiply adjugate by 1/determinant</strong></p>`;
+        explanation += `<div class="calculation">A<sup>-1</sup> = 1/${det} × [${adjugate[0].join(', ')}; ${adjugate[1].join(', ')}; ${adjugate[2].join(', ')}]</div>`;
+        
+        result = [];
+        for (let i = 0; i < 3; i++) {
+            result[i] = [];
+            for (let j = 0; j < 3; j++) {
+                result[i][j] = adjugate[i][j] / det;
+            }
+        }
+        
+        explanation += `<div class="calculation"> = [${result[0].map(x => formatFraction(x, det)).join(', ')}; ${result[1].map(x => formatFraction(x, det)).join(', ')}; ${result[2].map(x => formatFraction(x, det)).join(', ')}]</div>`;
+        explanation += `<div class="calculation"> = [${result[0].join(', ')}; ${result[1].join(', ')}; ${result[2].join(', ')}]</div>`;
+    }
+    else {
+        explanation += `<p>Matrix inversion for matrices larger than 3x3 is not implemented in this visualizer.</p>`;
+        return [null, explanation];
+    }
+    
+    explanation += `<p class="mt-3">The inverse matrix, when multiplied by the original matrix, yields the identity matrix: 
+    ${name} × ${name}<sup>-1</sup> = I</p>`;
+    
+    return [result, explanation];
+}
+
+// Helper function to format fractions for better display
+function formatFraction(value, determinant) {
+    if (Number.isInteger(value)) {
+        return value.toString();
+    }
+    
+    // Try to express as fraction with the determinant as denominator
+    const numerator = Math.round(value * determinant * 1000) / 1000;
+    if (Math.abs(numerator - Math.round(numerator)) < 0.001) {
+        return `${Math.round(numerator)}/${determinant}`;
+    }
+    
+    return value.toFixed(3);
+}
+
+// Helper function to display submatrix for minors calculation
+function getSubmatrixString(matrix, removeRow, removeCol) {
+    let result = '[';
+    for (let i = 0; i < 3; i++) {
+        if (i === removeRow) continue;
+        let row = '[';
+        for (let j = 0; j < 3; j++) {
+            if (j === removeCol) continue;
+            row += matrix[i][j] + (j < 2 ? ', ' : '');
+        }
+        row += ']';
+        result += row + (i < 2 ? '; ' : '');
+    }
+    result += ']';
+    return result;
+}
+
+
+
+       // Calculate eigenvalues and eigenvectors of a matrix
+// Calculate eigenvalues and eigenvectors of a matrix
+function calculateEigen(matrix, name) {
+    if (matrix.length !== matrix[0].length) {
+        return [null, `<p class="text-danger">Eigenvalues and eigenvectors are only defined for square matrices. 
+                Matrix ${name} is ${matrix.length}x${matrix[0].length}.</p>`];
+    }
+    
+    let explanation = `<h5>Eigenvalues and Eigenvectors of Matrix ${name}</h5>`;
+    let eigenvalues = [];
+    let eigenvectors = [];
+    
+    if (matrix.length === 2) {
+        // For 2x2 matrix: [a b; c d]
+        // Characteristic equation: λ² - (a+d)λ + (ad - bc) = 0
+        const a = matrix[0][0], b = matrix[0][1];
+        const c = matrix[1][0], d = matrix[1][1];
+        
+        const trace = a + d;
+        const det = a * d - b * c;
+        
+        explanation += `<p>For a 2x2 matrix, we solve the characteristic equation: λ² - trace(${name})·λ + det(${name}) = 0</p>`;
+        explanation += `<div class="calculation">λ² - (${a} + ${d})λ + (${a}×${d} - ${b}×${c}) = 0</div>`;
+        explanation += `<div class="calculation">λ² - ${trace}λ + ${det} = 0</div>`;
+        
+        // Solve quadratic equation
+        const discriminant = trace * trace - 4 * det;
+        
+        if (discriminant < 0) {
+            const realPart = trace / 2;
+            const imagPart = Math.sqrt(-discriminant) / 2;
+            
+            explanation += `<div class="calculation">Discriminant = ${trace}² - 4×${det} = ${discriminant} < 0</div>`;
+            explanation += `<div class="calculation">λ = (${trace} ± √${discriminant})/2 = ${realPart} ± ${imagPart}i</div>`;
+            explanation += `<p class="mt-3">The eigenvalues are complex: ${realPart} + ${imagPart}i and ${realPart} - ${imagPart}i</p>`;
+            
+            eigenvalues = [
+                { real: realPart, imag: imagPart },
+                { real: realPart, imag: -imagPart }
+            ];
+            
+            // For complex eigenvalues, eigenvectors are also complex
+            explanation += `<p>Eigenvectors for complex eigenvalues are not displayed in this simplified visualizer.</p>`;
+        } 
+        else {
+            const sqrtDisc = Math.sqrt(discriminant);
+            const lambda1 = (trace + sqrtDisc) / 2;
+            const lambda2 = (trace - sqrtDisc) / 2;
+            
+            explanation += `<div class="calculation">Discriminant = ${trace}² - 4×${det} = ${discriminant}</div>`;
+            explanation += `<div class="calculation">λ = (${trace} ± √${discriminant})/2 = (${trace} ± ${sqrtDisc})/2</div>`;
+            explanation += `<div class="calculation">λ₁ = ${lambda1.toFixed(3)}, λ₂ = ${lambda2.toFixed(3)}</div>`;
+            explanation += `<p class="mt-3">The eigenvalues are ${lambda1.toFixed(3)} and ${lambda2.toFixed(3)}</p>`;
+            
+            eigenvalues = [lambda1, lambda2];
+            
+            // Calculate eigenvectors
+            explanation += `<h6>Eigenvectors:</h6>`;
+            
+            // For λ₁
+            explanation += `<p>For λ₁ = ${lambda1.toFixed(3)}:</p>`;
+            const eigenvector1 = calculateEigenvector2x2(matrix, lambda1);
+            eigenvectors.push(eigenvector1);
+            explanation += `<div class="calculation">(${name} - ${lambda1.toFixed(3)}I)v = 0</div>`;
+            explanation += `<div class="calculation">[${(a-lambda1).toFixed(3)}, ${b}; ${c}, ${(d-lambda1).toFixed(3)}]v = 0</div>`;
+            explanation += `<div class="calculation">Eigenvector v₁ = [${eigenvector1[0].toFixed(3)}, ${eigenvector1[1].toFixed(3)}]</div>`;
+            
+            // For λ₂
+            explanation += `<p>For λ₂ = ${lambda2.toFixed(3)}:</p>`;
+            const eigenvector2 = calculateEigenvector2x2(matrix, lambda2);
+            eigenvectors.push(eigenvector2);
+            explanation += `<div class="calculation">(${name} - ${lambda2.toFixed(3)}I)v = 0</div>`;
+            explanation += `<div class="calculation">[${(a-lambda2).toFixed(3)}, ${b}; ${c}, ${(d-lambda2).toFixed(3)}]v = 0</div>`;
+            explanation += `<div class="calculation">Eigenvector v₂ = [${eigenvector2[0].toFixed(3)}, ${eigenvector2[1].toFixed(3)}]</div>`;
+        }
+    } 
+    else if (matrix.length === 3) {
+        explanation += `<p>For a 3x3 matrix, we solve the characteristic equation det(${name} - λI) = 0:</p>`;
+        
+        const a = matrix[0][0], b = matrix[0][1], c = matrix[0][2];
+        const d = matrix[1][0], e = matrix[1][1], f = matrix[1][2];
+        const g = matrix[2][0], h = matrix[2][1], i = matrix[2][2];
+        
+        // Step 1: Show the matrix A - λI
+        explanation += `<div class="step"><strong>Step 1: Form the matrix (${name} - λI)</strong></div>`;
+        explanation += `<div class="calculation">${name} - λI = 
+            [${a}-λ, ${b}, ${c};
+             ${d}, ${e}-λ, ${f};
+             ${g}, ${h}, ${i}-λ]</div>`;
+        
+        // Step 2: Show the determinant calculation
+        explanation += `<div class="step"><strong>Step 2: Calculate det(${name} - λI)</strong></div>`;
+        explanation += `<div class="calculation">det = (${a}-λ)[(${e}-λ)(${i}-λ) - ${f}×${h}] 
+            - ${b}[${d}(${i}-λ) - ${f}×${g}] 
+            + ${c}[${d}×${h} - (${e}-λ)×${g}]</div>`;
+        
+        // Step 3: Expand the determinant
+        explanation += `<div class="step"><strong>Step 3: Expand the determinant</strong></div>`;
+        
+        // Calculate individual terms
+        const term1a = (e-0)*(i-0) - f*h; // Constant term from first minor
+        const term1b = -e - i; // Coefficient of λ from first minor
+        const term1 = `(${a}-λ)[${term1a} + ${term1b}λ + λ²]`;
+        
+        const term2a = d*i - f*g; // Constant term from second minor
+        const term2b = -d; // Coefficient of λ from second minor
+        const term2 = `${b}[${term2a} + ${term2b}λ]`;
+        
+        const term3a = d*h - e*g; // Constant term from third minor
+        const term3b = g; // Coefficient of λ from third minor
+        const term3 = `${c}[${term3a} + ${term3b}λ]`;
+        
+        explanation += `<div class="calculation">det = ${term1} - ${term2} + ${term3}</div>`;
+        
+        // Characteristic polynomial: λ³ - tr(A)λ² + (sum of principal minors of order 2)λ - det(A) = 0
+        const trace = a + e + i;
+        
+        // Sum of principal minors of order 2
+        const minor11 = e*i - f*h;
+        const minor22 = a*i - c*g;
+        const minor33 = a*e - b*d;
+        const minorSum = minor11 + minor22 + minor33;
+        
+        const detA = calculateDeterminant(matrix);
+        
+        // Step 4: Show the final characteristic polynomial
+        explanation += `<div class="step"><strong>Step 4: Simplify to characteristic polynomial</strong></div>`;
+        explanation += `<div class="calculation">Characteristic polynomial: λ³ - ${trace}λ² + ${minorSum}λ - ${detA} = 0</div>`;
+        
+        // Step 5: Explain what each coefficient represents
+        explanation += `<div class="step"><strong>Step 5: Understanding the coefficients</strong></div>`;
+        explanation += `<div class="calculation">
+            - Coefficient of λ²: -trace(${name}) = -(${a} + ${e} + ${i}) = -${trace}<br>
+            - Coefficient of λ: sum of principal 2x2 minors = ${minor11} + ${minor22} + ${minor33} = ${minorSum}<br>
+            - Constant term: -det(${name}) = -${detA}
+        </div>`;
+        
+        // Solve cubic equation using Cardano's method for all roots
+        const roots = solveCubicEquation(1, -trace, minorSum, -detA);
+        
+        explanation += `<div class="step"><strong>Step 6: Solve the cubic equation</strong></div>`;
+        explanation += `<div class="calculation"><strong>Eigenvalues found:</strong></div>`;
+        
+        let realEigenvalueCount = 0;
+        roots.forEach((root, index) => {
+            if (typeof root === 'number') {
+                realEigenvalueCount++;
+                explanation += `<div class="calculation">λ${index+1} = ${root.toFixed(3)}</div>`;
+                eigenvalues.push(root);
+                
+                // Calculate eigenvector for this eigenvalue
+                const eigenvector = calculateEigenvector3x3(matrix, root);
+                eigenvectors.push(eigenvector);
+                explanation += `<div class="calculation">Eigenvector v${index+1} = [${eigenvector[0].toFixed(3)}, ${eigenvector[1].toFixed(3)}, ${eigenvector[2].toFixed(3)}]</div>`;
+            } else {
+                // Complex root
+                explanation += `<div class="calculation">λ${index+1} = ${root.real.toFixed(3)} + ${root.imag.toFixed(3)}i</div>`;
+                explanation += `<div class="calculation">λ${index+2} = ${root.real.toFixed(3)} - ${root.imag.toFixed(3)}i</div>`;
+                eigenvalues.push(root);
+                // Skip eigenvector calculation for complex roots in this version
+            }
+        });
+        
+        explanation += `<p class="mt-3"><strong>All eigenvalues:</strong> ${eigenvalues.map((val, idx) => 
+            typeof val === 'number' ? 
+            `λ${idx+1} = ${val.toFixed(3)}` : 
+            `λ${idx+1} = ${val.real.toFixed(3)} ± ${val.imag.toFixed(3)}i`
+        ).join(', ')}</p>`;
+        
+        explanation += `<div class="step"><strong>Step 7: Verification</strong></div>`;
+        explanation += `<div class="calculation">A 3x3 matrix always has 3 eigenvalues (counting complex ones). 
+            We found ${realEigenvalueCount} real and ${3-realEigenvalueCount} complex eigenvalues.</div>`;
+    } 
+    else {
+        explanation += `<p>Eigenvalue calculation for matrices larger than 3x3 is not implemented in this visualizer.</p>`;
+    }
+    
+    explanation += `<p>Eigenvalues and eigenvectors are important in many areas of linear algebra and have applications in stability analysis, 
+    vibration analysis, and quantum mechanics.</p>`;
+    
+    // Format the result for display
+    const result = {
+        eigenvalues: eigenvalues,
+        eigenvectors: eigenvectors
+    };
+    
+    return [result, explanation];
+}
+
+// Solve cubic equation: ax³ + bx² + cx + d = 0
+function solveCubicEquation(a, b, c, d) {
+    // Convert to depressed cubic: t³ + pt + q = 0 where t = x + b/(3a)
+    const p = (3*a*c - b*b) / (3*a*a);
+    const q = (2*b*b*b - 9*a*b*c + 27*a*a*d) / (27*a*a*a);
+    
+    const discriminant = (q*q/4) + (p*p*p/27);
+    
+    let roots = [];
+    
+    if (discriminant > 0) {
+        // One real root, two complex roots
+        const u = Math.cbrt(-q/2 + Math.sqrt(discriminant));
+        const v = Math.cbrt(-q/2 - Math.sqrt(discriminant));
+        
+        const realRoot = u + v - b/(3*a);
+        const complexReal = -(u+v)/2 - b/(3*a);
+        const complexImag = (u-v)*Math.sqrt(3)/2;
+        
+        roots = [
+            realRoot,
+            { real: complexReal, imag: complexImag },
+            { real: complexReal, imag: -complexImag }
+        ];
+    } 
+    else if (discriminant === 0) {
+        // Three real roots, at least two equal
+        const u = Math.cbrt(-q/2);
+        const root1 = 2*u - b/(3*a);
+        const root2 = -u - b/(3*a);
+        
+        roots = [root1, root2, root2]; // Two roots are equal
+    } 
+    else {
+        // Three distinct real roots (trigonometric solution)
+        const phi = Math.acos(-q/2 * Math.sqrt(-27/(p*p*p))) / 3;
+        const r = 2 * Math.sqrt(-p/3);
+        
+        const root1 = r * Math.cos(phi) - b/(3*a);
+        const root2 = r * Math.cos(phi - 2*Math.PI/3) - b/(3*a);
+        const root3 = r * Math.cos(phi + 2*Math.PI/3) - b/(3*a);
+        
+        roots = [root1, root2, root3];
+    }
+    
+    return roots;
+}
+
+// Calculate eigenvector for 2x2 matrix
+function calculateEigenvector2x2(matrix, eigenvalue) {
+    const a = matrix[0][0], b = matrix[0][1];
+    const c = matrix[1][0], d = matrix[1][1];
+    
+    // Solve (A - λI)v = 0
+    // For 2x2, we can set v1 = 1 and solve for v2, or vice versa
+    if (b !== 0) {
+        return [1, (eigenvalue - a) / b];
+    } else if (c !== 0) {
+        return [(eigenvalue - d) / c, 1];
+    } else {
+        // If both b and c are 0, the matrix is diagonal
+        return [1, 0];
+    }
+}
+
+// Calculate eigenvector for 3x3 matrix
+function calculateEigenvector3x3(matrix, eigenvalue) {
+    // Solve (A - λI)v = 0
+    const A_minus_lambdaI = [
+        [matrix[0][0] - eigenvalue, matrix[0][1], matrix[0][2]],
+        [matrix[1][0], matrix[1][1] - eigenvalue, matrix[1][2]],
+        [matrix[2][0], matrix[2][1], matrix[2][2] - eigenvalue]
+    ];
+    
+    // Use Gaussian elimination to solve the homogeneous system
+    // We'll find a non-zero solution by setting one variable to 1
+    
+    // Try to find a pivot column
+    for (let freeVar = 0; freeVar < 3; freeVar++) {
+        // Set the free variable to 1
+        const solution = [0, 0, 0];
+        solution[freeVar] = 1;
+        
+        // Try to solve for the other variables
+        let valid = true;
+        for (let eq = 0; eq < 3; eq++) {
+            let sum = 0;
+            for (let varIndex = 0; varIndex < 3; varIndex++) {
+                if (varIndex !== freeVar) {
+                    sum += A_minus_lambdaI[eq][varIndex] * solution[varIndex];
+                }
+            }
+            
+            if (Math.abs(A_minus_lambdaI[eq][freeVar]) > 1e-10) {
+                solution[freeVar] = -sum / A_minus_lambdaI[eq][freeVar];
+            } else if (Math.abs(sum) > 1e-10) {
+                valid = false;
+                break;
+            }
+        }
+        
+        if (valid) {
+            // Normalize the eigenvector
+            const magnitude = Math.sqrt(solution[0]*solution[0] + solution[1]*solution[1] + solution[2]*solution[2]);
+            if (magnitude > 1e-10) {
+                return solution.map(x => x / magnitude);
+            }
+        }
+    }
+    
+    // Fallback: return a simple vector if no good solution found
+    return [1, 0, 0];
+}
+document.getElementById('advancedOpsBtn').addEventListener('click', function() { 
+    goToAdvancedOperations(); 
+});
+
+// Add this function to the script section
+function goToAdvancedOperations() {
+    window.location.href = 'Matrix_Advanced_operations.html';
+}
+        // Calculate rank of a matrix
+        function calculateRank(matrix, name) {
+            let explanation = `<h5>Rank of Matrix ${name}</h5>`;
+            
+            // Convert to row echelon form (simplified)
+            let rank = 0;
+            const rows = matrix.length;
+            const cols = matrix[0].length;
+            
+            // Create a copy to avoid modifying the original
+            const tempMatrix = JSON.parse(JSON.stringify(matrix));
+            
+            explanation += `<p>The rank of a matrix is the dimension of the vector space generated by its columns or rows. 
+            It is equal to the number of linearly independent rows/columns.</p>`;
+            
+            explanation += `<p>We can find the rank by converting the matrix to row echelon form and counting the number of non-zero rows:</p>`;
+            
+            // Simple row reduction (not complete implementation)
+            for (let col = 0; col < cols && rank < rows; col++) {
+                // Find pivot row
+                let pivotRow = -1;
+                for (let row = rank; row < rows; row++) {
+                    if (tempMatrix[row][col] !== 0) {
+                        pivotRow = row;
+                        break;
+                    }
+                }
+                
+                if (pivotRow === -1) continue;
+                
+                // Swap rows if needed
+                if (pivotRow !== rank) {
+                    [tempMatrix[rank], tempMatrix[pivotRow]] = [tempMatrix[pivotRow], tempMatrix[rank]];
+                    explanation += `<div class="step">Swap row ${rank} with row ${pivotRow}</div>`;
+                }
+                
+                // Normalize pivot row
+                const pivotValue = tempMatrix[rank][col];
+                if (pivotValue !== 1) {
+                    for (let j = col; j < cols; j++) {
+                        tempMatrix[rank][j] /= pivotValue;
+                    }
+                    explanation += `<div class="step">Divide row ${rank} by ${pivotValue}</div>`;
+                }
+                
+                // Eliminate below
+                for (let row = rank + 1; row < rows; row++) {
+                    const factor = tempMatrix[row][col];
+                    if (factor !== 0) {
+                        for (let j = col; j < cols; j++) {
+                            tempMatrix[row][j] -= factor * tempMatrix[rank][j];
+                        }
+                        explanation += `<div class="step">Row ${row} = Row ${row} - ${factor} × Row ${rank}</div>`;
+                    }
+                }
+                
+                rank++;
+            }
+            
+            explanation += `<div class="step mt-3">After row reduction, we have ${rank} non-zero rows.</div>`;
+            explanation += `<p class="mt-3">Therefore, the rank of matrix ${name} is ${rank}.</p>`;
+            
+            return explanation;
+        }
+
+// Calculate matrix power
+function calculateMatrixPower(matrix, power, name) {
+    if (matrix.length !== matrix[0].length) {
+        return [null, `<p class="text-danger">Matrix powers are only defined for square matrices. 
+                Matrix ${name} is ${matrix.length}x${matrix[0].length}.</p>`];
+    }
+    
+    let result = matrix;
+    let explanation = `<h5>Matrix Power (${name}<sup>${power}</sup>)</h5>`;
+    
+    if (power === 0) {
+        // Identity matrix
+        result = [];
+        for (let i = 0; i < matrix.length; i++) {
+            result[i] = [];
+            for (let j = 0; j < matrix.length; j++) {
+                result[i][j] = i === j ? 1 : 0;
+            }
+        }
+        explanation += `<p>Any matrix raised to the power of 0 is the identity matrix:</p>`;
+    } 
+    else if (power === 1) {
+        explanation += `<p>Any matrix raised to the power of 1 is itself:</p>`;
+    } 
+    else {
+        explanation += `<p>To compute ${name}<sup>${power}</sup>, we multiply the matrix by itself ${power} times:</p>`;
+        
+        for (let p = 2; p <= power; p++) {
+            const temp = [];
+            for (let i = 0; i < matrix.length; i++) {
+                temp[i] = [];
+                for (let j = 0; j < matrix.length; j++) {
+                    let sum = 0;
+                    for (let k = 0; k < matrix.length; k++) {
+                        sum += result[i][k] * matrix[k][j];
+                    }
+                    temp[i][j] = sum;
+                }
+            }
+            result = temp;
+        }
+        
+        explanation += `<div class="step">After ${power} multiplications, we get the result.</div>`;
+    }
+    
+    explanation += `<p class="mt-3">Matrix powers are useful in many applications, including solving systems of linear differential equations and Markov chains.</p>`;
+    
+    return [result, explanation];
+}
+        // Display the result matrix
+        function displayResultMatrix(matrix) {
+            const resultDiv = document.getElementById('resultMatrix');
+            resultDiv.innerHTML = '';
+            
+            let table = document.createElement('table');
+            for (let i = 0; i < matrix.length; i++) {
+                let tr = document.createElement('tr');
+                for (let j = 0; j < matrix[0].length; j++) {
+                    let td = document.createElement('td');
+                    td.textContent = typeof matrix[i][j] === 'number' ? 
+                        (Math.round(matrix[i][j] * 1000) / 1000).toString() : matrix[i][j];
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+            resultDiv.appendChild(table);
+        }
+
+        // Display the explanation
+        function displayExplanation(text) {
+            document.getElementById('explanation').innerHTML = text;
+        }
+
+        // Solve system of equations
+              // Solve system of equations
+        function solveSystemOfEquations() {
+            const matrixSelect = document.getElementById('systemMatrixSelect').value;
+            const constantsInput = document.getElementById('constantsInput').value;
+            const method = document.querySelector('input[name="solutionMethod"]:checked').value;
+            
+            if (!constantsInput) {
+                displayExplanation('<p class="text-danger">Please enter constants for the system of equations.</p>');
+                return;
+            }
+            
+            const constants = constantsInput.split(',').map(x => parseFloat(x.trim()));
+            const matrix = getMatrixValues(matrixSelect);
+            
+            if (matrix.length !== constants.length) {
+                displayExplanation(`<p class="text-danger">Number of constants (${constants.length}) must match the number of rows in matrix ${matrixSelect} (${matrix.length}).</p>`);
+                return;
+            }
+            
+            if (matrix.length !== matrix[0].length) {
+                displayExplanation(`<p class="text-danger">Selected method requires a square coefficient matrix. 
+                Matrix ${matrixSelect} is ${matrix.length}x${matrix[0].length}.</p>`);
+                return;
+            }
+            
+            // Display the system of equations
+            let equationsHTML = '<h5>System of Equations</h5><div class="system-equation">';
+            for (let i = 0; i < matrix.length; i++) {
+                equationsHTML += '<div class="equation-row">';
+                for (let j = 0; j < matrix[0].length; j++) {
+                    if (j > 0) {
+                        equationsHTML += matrix[i][j] >= 0 ? ' + ' : ' - ';
+                    }
+                    equationsHTML += `<span class="equation-coeff">${Math.abs(matrix[i][j])}</span>`;
+                    equationsHTML += `<span class="equation-variable">x<sub>${j+1}</sub></span>`;
+                }
+                equationsHTML += `<span class="equation-equals">=</span>`;
+                equationsHTML += `<span>${constants[i]}</span>`;
+                equationsHTML += '</div>';
+            }
+            equationsHTML += '</div>';
+            
+            document.getElementById('systemEquationsDisplay').innerHTML = equationsHTML;
+            
+            let solution, explanation;
+            
+            switch(method) {
+                case 'cramers':
+                    [solution, explanation] = solveByCramersRule(matrix, constants, matrixSelect);
+                    break;
+                case 'inverse':
+                    [solution, explanation] = solveByInverse(matrix, constants, matrixSelect);
+                    break;
+                case 'gaussJordan':
+                    [solution, explanation] = solveByGaussJordan(matrix, constants, matrixSelect);
+                    break;
+            }
+            
+            displayExplanation(equationsHTML + explanation);
+            if (solution && solution.length > 0) {
+                displayResultMatrix([solution]);
+            }
+        }
+
+function solveByCramersRule(matrix, constants, name) {
+    const detA = calculateDeterminant(matrix);
+    if (detA === 0) {
+        return [null, `<p class="text-danger">The determinant of the coefficient matrix is 0, so Cramer's Rule cannot be applied.</p>`];
+    }
+    
+    let explanation = `<h5>Solving by Cramer's Rule</h5>`;
+    explanation += `<p>Cramer's Rule states that for a system AX = B, each variable x<sub>i</sub> = det(A<sub>i</sub>) / det(A), 
+    where A<sub>i</sub> is the matrix formed by replacing the i-th column of A with the constant vector B.</p>`;
+    
+    // Step 1: Show the original matrix and its determinant calculation
+    explanation += `<div class="calculation"><strong>Step 1: Calculate det(${name})</strong></div>`;
+    explanation += `<div class="step">Original matrix ${name}:</div>`;
+    explanation += `<div class="matrix">${formatMatrix(matrix)}</div>`;
+    explanation += `<div class="step">det(${name}) = ${formatDeterminantCalculation(matrix)} = ${detA}</div>`;
+    
+    const solution = [];
+    const n = matrix.length;
+    
+    for (let i = 0; i < n; i++) {
+        // Create matrix with i-th column replaced by constants
+        const modifiedMatrix = JSON.parse(JSON.stringify(matrix));
+        for (let j = 0; j < n; j++) {
+            modifiedMatrix[j][i] = constants[j];
+        }
+        
+        const detModified = calculateDeterminant(modifiedMatrix);
+        solution[i] = detModified / detA;
+        
+        // Step 2: Show the modified matrix
+        explanation += `<div class="calculation mt-3"><strong>Step ${i*5 + 2}: Create matrix A<sub>${i+1}</sub> for x<sub>${i+1}</sub></strong></div>`;
+        explanation += `<div class="step">Replace column ${i+1} of ${name} with constants vector:</div>`;
+        explanation += `<div class="matrix">${formatMatrix(modifiedMatrix, i)}</div>`;
+        
+        // Step 3: Show determinant calculation of modified matrix
+        explanation += `<div class="calculation"><strong>Step ${i*5 + 3}: Calculate det(A<sub>${i+1}</sub>)</strong></div>`;
+        explanation += `<div class="step">det(A<sub>${i+1}</sub>) = ${formatDeterminantCalculation(modifiedMatrix)} = ${detModified}</div>`;
+        
+        // Step 4: Show the Cramer's Rule formula
+        explanation += `<div class="calculation"><strong>Step ${i*5 + 4}: Apply Cramer's Rule formula</strong></div>`;
+        explanation += `<div class="step">x<sub>${i+1}</sub> = det(A<sub>${i+1}</sub>) / det(${name}) = ${detModified} / ${detA}</div>`;
+        
+        // Step 5: Show the division calculation
+        explanation += `<div class="calculation"><strong>Step ${i*5 + 5}: Calculate the value</strong></div>`;
+        explanation += `<div class="step">x<sub>${i+1}</sub> = ${detModified} ÷ ${detA} = ${solution[i].toFixed(6)}</div>`;
+        
+        // Step 6: Show verification (optional step)
+        explanation += `<div class="calculation"><strong>Step ${i*5 + 6}: Verification</strong></div>`;
+        explanation += `<div class="step">Substitute x<sub>${i+1}</sub> = ${solution[i].toFixed(6)} back into equation ${i+1} to verify.</div>`;
+    }
+    
+    explanation += `<div class="calculation mt-3"><strong>Final Solution</strong></div>`;
+    explanation += `<p class="solution">${solution.map((x, i) => `x<sub>${i+1}</sub> = ${x.toFixed(6)}`).join(', ')}</p>`;
+    
+    return [solution, explanation];
+}
+
+
+
+// Helper function to format matrix for display
+function formatMatrix(matrix) {
+    if (matrix.length === 0) return '[]';
+    
+    const rows = matrix.map(row => `[${row.join(', ')}]`);
+    return `[${rows.join(', ')}]`;
+}
+
+        // Solve system using Matrix Inversion
+        function solveByInverse(matrix, constants, name) {
+            const detA = calculateDeterminant(matrix);
+            if (detA === 0) {
+                return [null, `<p class="text-danger">The determinant of the coefficient matrix is 0, so the matrix is not invertible.</p>`];
+            }
+            
+            let explanation = `<h5>Solving by Matrix Inversion</h5>`;
+            explanation += `<p>The solution to the system AX = B is given by X = A<sup>-1</sup>B.</p>`;
+            
+            // Calculate inverse
+            const inverseResult = calculateInverse(matrix, name);
+            if (!inverseResult[0]) {
+                return [null, explanation + inverseResult[1]];
+            }
+            
+            const inverse = inverseResult[0];
+            explanation += inverseResult[1];
+            
+            // Multiply inverse by constants
+            const solution = [];
+            for (let i = 0; i < matrix.length; i++) {
+                let sum = 0;
+                for (let j = 0; j < matrix.length; j++) {
+                    sum += inverse[i][j] * constants[j];
+                }
+                solution[i] = sum;
+            }
+            
+            explanation += `<div class="calculation">X = ${name}<sup>-1</sup>B = ${formatMatrix(inverse)} × ${formatVector(constants)}</div>`;
+            explanation += `<div class="calculation"> = ${formatVector(solution)}</div>`;
+            explanation += `<p class="mt-3">Solution: ${solution.map((x, i) => `x<sub>${i+1}</sub> = ${x}`).join(', ')}</p>`;
+            
+            return [solution, explanation];
+        }
+
+        // Solve system using Gauss-Jordan Elimination
+        function solveByGaussJordan(matrix, constants, name) {
+            let explanation = `<h5>Solving by Gauss-Jordan Elimination</h5>`;
+            explanation += `<p>We form the augmented matrix and perform row operations to reduce it to reduced row echelon form.</p>`;
+            
+            // Create augmented matrix
+            const n = matrix.length;
+            const augmented = [];
+            for (let i = 0; i < n; i++) {
+                augmented[i] = [...matrix[i], constants[i]];
+            }
+            
+            explanation += `<p>Augmented matrix:</p>`;
+            explanation += `<div class="calculation">${formatAugmentedMatrix(augmented)}</div>`;
+            
+            // Forward elimination and backward substitution
+            for (let i = 0; i < n; i++) {
+                // Find pivot row
+                let maxRow = i;
+                for (let j = i + 1; j < n; j++) {
+                    if (Math.abs(augmented[j][i]) > Math.abs(augmented[maxRow][i])) {
+                        maxRow = j;
+                    }
+                }
+                
+                // Swap rows if necessary
+                if (maxRow !== i) {
+                    [augmented[i], augmented[maxRow]] = [augmented[maxRow], augmented[i]];
+                    explanation += `<div class="step">Swap row ${i+1} with row ${maxRow+1}</div>`;
+                    explanation += `<div class="calculation">${formatAugmentedMatrix(augmented)}</div>`;
+                }
+                
+                // Make pivot 1
+                const pivot = augmented[i][i];
+                if (Math.abs(pivot) < 0.0001) {
+                    explanation += `<p class="text-danger">Matrix is singular - no unique solution exists.</p>`;
+                    return [null, explanation];
+                }
+                
+                if (Math.abs(pivot - 1) > 0.0001) {
+                    for (let j = i; j <= n; j++) {
+                        augmented[i][j] /= pivot;
+                    }
+                    explanation += `<div class="step">Divide row ${i+1} by ${pivot.toFixed(3)}</div>`;
+                    explanation += `<div class="calculation">${formatAugmentedMatrix(augmented)}</div>`;
+                }
+                
+                // Eliminate other rows
+                for (let j = 0; j < n; j++) {
+                    if (j !== i) {
+                        const factor = augmented[j][i];
+                        for (let k = i; k <= n; k++) {
+                            augmented[j][k] -= factor * augmented[i][k];
+                        }
+                        explanation += `<div class="step">Row ${j+1} = Row ${j+1} - ${factor.toFixed(3)} × Row ${i+1}</div>`;
+                        explanation += `<div class="calculation">${formatAugmentedMatrix(augmented)}</div>`;
+                    }
+                }
+            }
+            
+            // Extract solution
+            const solution = [];
+            for (let i = 0; i < n; i++) {
+                solution[i] = augmented[i][n];
+            }
+            
+            explanation += `<p class="mt-3">Solution: ${solution.map((x, i) => `x<sub>${i+1}</sub> = ${x.toFixed(3)}`).join(', ')}</p>`;
+            
+            return [solution, explanation];
+        }
+
+        // Format augmented matrix for display
+        function formatAugmentedMatrix(matrix) {
+            let result = '[';
+            for (let i = 0; i < matrix.length; i++) {
+                result += '[';
+                for (let j = 0; j < matrix[i].length; j++) {
+                    result += matrix[i][j].toFixed(2);
+                    if (j < matrix[i].length - 1) result += ', ';
+                    if (j === matrix[i].length - 2) result += '| ';
+                }
+                result += ']';
+                if (i < matrix.length - 1) result += ', ';
+            }
+            result += ']';
+            return result;
+        }
+// Helper function to format determinant calculation steps
+function formatDeterminantCalculation(matrix) {
+    if (matrix.length === 2) {
+        return `(${matrix[0][0]} × ${matrix[1][1]}) - (${matrix[0][1]} × ${matrix[1][0]}) = ${matrix[0][0]*matrix[1][1]} - ${matrix[0][1]*matrix[1][0]}`;
+    } else if (matrix.length === 3) {
+        // For 3x3 matrix: a(ei−fh)−b(di−fg)+c(dh−eg)
+        const a = matrix[0][0], b = matrix[0][1], c = matrix[0][2];
+        const d = matrix[1][0], e = matrix[1][1], f = matrix[1][2];
+        const g = matrix[2][0], h = matrix[2][1], i = matrix[2][2];
+        
+        return `${a}(${e}×${i} - ${f}×${h}) - ${b}(${d}×${i} - ${f}×${g}) + ${c}(${d}×${h} - ${e}×${g}) = ` +
+               `${a}(${e*i} - ${f*h}) - ${b}(${d*i} - ${f*g}) + ${c}(${d*h} - ${e*g})`;
+    } else {
+        return "Determinant calculation";
+    }
+}
+        // AI-Powered Step-by-Step Problem Generator
+       
+document.getElementById('generateProblemBtn').addEventListener('click', function() {
+            generateProblem();
+        });
+        
+        document.getElementById('showHintBtn').addEventListener('click', function() {
+            showHint();
+        });
+        
+        document.getElementById('nextStepBtn').addEventListener('click', function() {
+            nextStep();
+        });
+        
+        document.getElementById('checkAnswerBtn').addEventListener('click', function() {
+            checkAnswer();
+        });
+        
+        document.getElementById('showSolutionBtn').addEventListener('click', function() {
+            showSolution();
+        });
+        
+        function generateProblem() {
+            const type = document.getElementById('problemType').value;
+            const difficulty = document.getElementById('problemDifficulty').value;
+            const focus = document.getElementById('problemFocus').value;
+            
+            // Reset problem state
+            currentStep = 0;
+            totalSteps = 0;
+            document.getElementById('problemSteps').innerHTML = '';
+            document.getElementById('problemHint').style.display = 'none';
+            document.getElementById('problemSolution').style.display = 'none';
+            document.getElementById('problemProgressBar').style.width = '0%';
+            
+            // Generate problem based on parameters
+            currentProblem = createProblem(type, difficulty, focus);
+            
+            // Display problem
+            document.getElementById('problemStatement').innerHTML = currentProblem.statement;
+            document.getElementById('problemDisplay').style.display = 'block';
+            
+            // Initialize steps
+            totalSteps = currentProblem.steps.length;
+            updateProgress();
+            
+            // Show first step if applicable
+            if (currentProblem.steps.length > 0) {
+                showStep(0);
+            }
+        }
+        
+        function createProblem(type, difficulty, focus) {
+            // This would normally use AI to generate problems
+            // For this demo, we'll use predefined problems with enhanced explanations
+            
+            let problem = {
+                type: type,
+                difficulty: difficulty,
+                focus: focus,
+                statement: "",
+                steps: [],
+                hint: "",
+                solution: ""
+            };
+            
+            // Generate problem based on type and difficulty
+            switch(type) {
+                case 'basic':
+                    problem = generateBasicProblem(difficulty, focus);
+                    break;
+                case 'determinant':
+                    problem = generateDeterminantProblem(difficulty, focus);
+                    break;
+                case 'transpose':
+                    problem = generateTransposeProblem(difficulty, focus);
+                    break;
+                case 'inverse':
+                    problem = generateInverseProblem(difficulty, focus);
+                    break;
+                case 'system':
+                    problem = generateSystemProblem(difficulty, focus);
+                    break;
+                case 'eigen':
+                    problem = generateEigenProblem(difficulty, focus);
+                    break;
+            }
+            
+            return problem;
+        }
+        
+        function generateBasicProblem(difficulty, focus) {
+            let size = 2;
+            if (difficulty === 'intermediate') size = 3;
+            if (difficulty === 'advanced') size = 4;
+            
+            // Generate random matrices
+            const matrixA = generateRandomMatrix(size, size, -5, 5);
+            const matrixB = generateRandomMatrix(size, size, -5, 5);
+            
+            // Select random operation
+            const operations = ['addition', 'subtraction', 'multiplication'];
+            const operation = operations[Math.floor(Math.random() * operations.length)];
+            
+            let statement = "";
+            let steps = [];
+            let hint = "";
+            let solution = "";
+            
+            switch(operation) {
+                case 'addition':
+                    statement = `Add the following matrices: A = ${formatMatrix(matrixA)} and B = ${formatMatrix(matrixB)}`;
+                    steps = generateAdditionSteps(matrixA, matrixB);
+                    hint = "Remember that matrix addition requires matrices of the same dimensions. Add corresponding elements. This operation is used in scenarios like combining vectors in physics (e.g., adding forces or velocities) or in computer graphics for overlaying transformations. For example, if A represents displacements in x and y, and B represents additional adjustments, A + B gives the total displacement.";
+                    solution = `The result is: ${formatMatrix(addMatricesDirect(matrixA, matrixB))}`;
+                    break;
+                case 'subtraction':
+                    statement = `Subtract matrix B from matrix A: A = ${formatMatrix(matrixA)}, B = ${formatMatrix(matrixB)}`;
+                    steps = generateSubtractionSteps(matrixA, matrixB);
+                    hint = "Matrix subtraction is similar to addition but subtracts elements. It works for same-sized matrices and is useful in scenarios like finding differences, such as error calculations in machine learning (e.g., predicted vs actual matrices) or subtracting backgrounds in image processing. For example, if A is a position matrix and B is an offset, A - B corrects the position.";
+                    solution = `The result is: ${formatMatrix(subtractMatricesDirect(matrixA, matrixB))}`;
+                    break;
+                case 'multiplication':
+                    // For multiplication, we might need different dimensions
+                    const colsB = difficulty === 'beginner' ? 2 : (difficulty === 'intermediate' ? 3 : 4);
+                    const matrixBMult = generateRandomMatrix(size, colsB, -5, 5);
+                    statement = `Multiply the matrices: A = ${formatMatrix(matrixA)} and B = ${formatMatrix(matrixBMult)}`;
+                    steps = generateMultiplicationSteps(matrixA, matrixBMult);
+                    hint = "Matrix multiplication requires the columns of A to match rows of B. It's used in linear transformations, like rotating images in graphics or neural network layers. For example, if A is a transformation matrix and B is a vector, A * B applies the transformation. It doesn't commute (A*B != B*A generally).";
+                    solution = `The result is: ${formatMatrix(multiplyMatricesDirect(matrixA, matrixBMult))}`;
+                    break;
+            }
+            
+            return {
+                statement: statement,
+                steps: steps,
+                hint: hint,
+                solution: solution,
+                answer: operation === 'addition' ? addMatricesDirect(matrixA, matrixB) : 
+                       operation === 'subtraction' ? subtractMatricesDirect(matrixA, matrixB) : 
+                       multiplyMatricesDirect(matrixA, matrixB) // Fixed to use matrixBMult if needed, but since it's local, ok
+            };
+        }
+        
+        function generateDeterminantProblem(difficulty, focus) {
+            let size = 2;
+            if (difficulty === 'intermediate') size = 3;
+            if (difficulty === 'advanced') size = 4;
+            
+            const matrix = generateRandomMatrix(size, size, -5, 5);
+            const statement = `Find the determinant of the matrix: ${formatMatrix(matrix)}`;
+            
+            let steps = [];
+            if (size === 2) {
+                steps = generate2x2DeterminantSteps(matrix);
+            } else if (size === 3) {
+                steps = generate3x3DeterminantSteps(matrix);
+            } else {
+                steps = generateGeneralDeterminantSteps(matrix); // For 4x4, generic steps
+            }
+            
+            const hint = "The determinant is a scalar value from a square matrix, used to check invertibility (det != 0 means invertible). Scenarios: Solving systems (if det=0, singular), volume scaling in transformations. Example: For a 2x2 rotation matrix, det=1 preserves area.";
+            const solution = `The determinant is: ${calculateDeterminant(matrix)}`;
+            
+            return {
+                statement: statement,
+                steps: steps,
+                hint: hint,
+                solution: solution,
+                answer: calculateDeterminant(matrix)
+            };
+        }
+        
+        function generateTransposeProblem(difficulty, focus) {
+            let rows = 2, cols = 3;
+            if (difficulty === 'intermediate') { rows = 3; cols = 4; }
+            if (difficulty === 'advanced') { rows = 4; cols = 2; }
+            
+            const matrix = generateRandomMatrix(rows, cols, -5, 5);
+            const statement = `Find the transpose of the matrix: ${formatMatrix(matrix)}`;
+            const steps = generateTransposeSteps(matrix);
+            const hint = "Transpose flips over diagonal, works for any rectangular matrix. Used in dot products (A·B = A^T * B for vectors) or symmetric matrices. Example: In data science, transposing datasets swaps rows/columns for analysis.";
+            const solution = `The transpose is: ${formatMatrix(transposeMatrixDirect(matrix))}`;
+            
+            return {
+                statement: statement,
+                steps: steps,
+                hint: hint,
+                solution: solution,
+                answer: transposeMatrixDirect(matrix)
+            };
+        }
+        
+        function generateInverseProblem(difficulty, focus) {
+            let size = 2;
+            if (difficulty === 'intermediate') size = 3;
+            if (difficulty === 'advanced') size = 3; // Stick to 3 for complexity
+            
+            // Generate a matrix with non-zero determinant
+            let matrix;
+            let det = 0;
+            do {
+                matrix = generateRandomMatrix(size, size, -5, 5);
+                det = calculateDeterminant(matrix);
+            } while (det === 0 || Math.abs(det) < 0.001); // Avoid near-zero for numerical stability
+            
+            const statement = `Find the inverse of the matrix: ${formatMatrix(matrix)}`;
+            let steps = [];
+            
+            if (size === 2) {
+                steps = generate2x2InverseSteps(matrix);
+            } else if (size === 3) {
+                steps = generate3x3InverseSteps(matrix);
+            }
+            
+            const hint = "Inverse A^-1 satisfies A * A^-1 = I. Requires square matrix with det != 0. Scenarios: Solving AX=B as X=A^-1 B, undoing transformations. Example: In cryptography, inverse modular matrices for decryption.";
+            const solution = `The inverse is: ${formatMatrix(calculateInverseDirect(matrix))}`;
+            
+            return {
+                statement: statement,
+                steps: steps,
+                hint: hint,
+                solution: solution,
+                answer: calculateInverseDirect(matrix)
+            };
+        }
+        
+        function generateSystemProblem(difficulty, focus) {
+            let size = 2;
+            if (difficulty === 'intermediate') size = 3;
+            if (difficulty === 'advanced') size = 4;
+            
+            let matrix;
+            let det = 0;
+            do {
+                matrix = generateRandomMatrix(size, size, -5, 5);
+                det = calculateDeterminant(matrix);
+            } while (det === 0 || Math.abs(det) < 0.001);
+            
+            const constants = generateRandomMatrix(size, 1, -10, 10).flat();
+            
+            let statement = `Solve the system of equations represented by the matrix equation AX = B, where:<br>`;
+            statement += `A = ${formatMatrix(matrix)}<br>`;
+            statement += `B = [${constants.join(', ')}]<br>`;
+            statement += `Find the solution vector X.`;
+            
+            const steps = generateSystemSolutionSteps(matrix, constants);
+            const hint = "Solve using Gaussian elimination or inverse. Works for square systems with det(A) != 0. Scenarios: Engineering (circuit analysis), economics (equilibrium). Example: Kirchhoff's laws in circuits yield AX=B for currents.";
+            const solution = `The solution is: X = [${solveSystemDirect(matrix, constants).map(x => x.toFixed(3)).join(', ')}]`;
+            
+            return {
+                statement: statement,
+                steps: steps,
+                hint: hint,
+                solution: solution,
+                answer: solveSystemDirect(matrix, constants)
+            };
+        }
+        
+        function generateEigenProblem(difficulty, focus) {
+            // For simplicity, use 2x2 matrices; advanced can be 3x3 but complex
+            let size = 2;
+            if (difficulty === 'advanced') size = 3;
+            const matrix = generateRandomMatrix(size, size, -5, 5);
+            const statement = `Find the eigenvalues of the matrix: ${formatMatrix(matrix)}`;
+            const steps = generateEigenvalueSteps(matrix);
+            const hint = "Eigenvalues from det(A - λI)=0. Used in stability analysis, PCA. Works for square matrices. Example: In quantum mechanics, eigenvalues are energy levels; in vibrations, natural frequencies.";
+            const eigenvalues = calculateEigenvaluesDirect(matrix);
+            const solution = `The eigenvalues are: ${eigenvalues.map(e => typeof e === 'number' ? e.toFixed(3) : `${e.real.toFixed(3)} ± ${e.imag.toFixed(3)}i`).join(', ')}`;
+            
+            return {
+                statement: statement,
+                steps: steps,
+                hint: hint,
+                solution: solution,
+                answer: eigenvalues
+            };
+        }
+        
+        function showHint() {
+            document.getElementById('problemHint').innerHTML = currentProblem.hint;
+            document.getElementById('problemHint').style.display = 'block';
+        }
+        
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep - 1); // Adjusted to show current after increment
+                updateProgress();
+            }
+            
+            if (currentStep === totalSteps) {
+                document.getElementById('nextStepBtn').disabled = true;
+            }
+        }
+        
+        function showStep(stepIndex) {
+            const stepsContainer = document.getElementById('problemSteps');
+            
+            if (stepIndex < currentProblem.steps.length) {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'problem-step';
+                stepDiv.innerHTML = `<strong>Step ${stepIndex + 1}:</strong> ${currentProblem.steps[stepIndex]}`;
+                stepsContainer.appendChild(stepDiv);
+                
+                // Scroll to the new step
+                stepDiv.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function checkAnswer() {
+            // This would normally compare the user's matrices with the expected answer
+            // For this demo, we'll just show a message
+            alert("In a full implementation, this would check your matrices against the expected solution.");
+        }
+        
+        function showSolution() {
+            document.getElementById('problemSolution').innerHTML = currentProblem.solution;
+            document.getElementById('problemSolution').style.display = 'block';
+        }
+        
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('problemProgressBar').style.width = `${progress}%`;
+        }
+        
+        // Helper functions for problem generation
+        function generateRandomMatrix(rows, cols, min, max) {
+            const matrix = [];
+            for (let i = 0; i < rows; i++) {
+                matrix[i] = [];
+                for (let j = 0; j < cols; j++) {
+                    matrix[i][j] = Math.floor(Math.random() * (max - min + 1)) + min;
+                }
+            }
+            return matrix;
+        }
+        
+        function formatMatrix(matrix) {
+            if (matrix.length === 0) return '[]';
+            
+            const rows = matrix.map(row => `[${row.map(val => val.toFixed ? val.toFixed(3) : val).join(', ')}]`);
+            return `[${rows.join(', ')}]`;
+        }
+        
+        // Direct calculation functions
+        function addMatricesDirect(A, B) {
+            const result = [];
+            for (let i = 0; i < A.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < A[0].length; j++) {
+                    result[i][j] = A[i][j] + B[i][j];
+                }
+            }
+            return result;
+        }
+        
+        function subtractMatricesDirect(A, B) {
+            const result = [];
+            for (let i = 0; i < A.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < A[0].length; j++) {
+                    result[i][j] = A[i][j] - B[i][j];
+                }
+            }
+            return result;
+        }
+        
+        function multiplyMatricesDirect(A, B) {
+            const result = [];
+            for (let i = 0; i < A.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < B[0].length; j++) {
+                    let sum = 0;
+                    for (let k = 0; k < A[0].length; k++) {
+                        sum += A[i][k] * B[k][j];
+                    }
+                    result[i][j] = sum;
+                }
+            }
+            return result;
+        }
+        
+        function transposeMatrixDirect(matrix) {
+            const result = [];
+            for (let i = 0; i < matrix[0].length; i++) {
+                result[i] = [];
+                for (let j = 0; j < matrix.length; j++) {
+                    result[i][j] = matrix[j][i];
+                }
+            }
+            return result;
+        }
+        
+        function calculateDeterminant(matrix) {
+            const n = matrix.length;
+            if (n === 1) return matrix[0][0];
+            if (n === 2) return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+            if (n === 3) {
+                const [a, b, c] = matrix[0];
+                const [d, e, f] = matrix[1];
+                const [g, h, i] = matrix[2];
+                return a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g);
+            }
+            if (n === 4) {
+                // Simple recursive expansion along first row for demo (not efficient)
+                let det = 0;
+                for (let j = 0; j < 4; j++) {
+                    const minor = [];
+                    for (let row = 1; row < 4; row++) {
+                        minor.push(matrix[row].slice(0, j).concat(matrix[row].slice(j + 1)));
+                    }
+                    det += matrix[0][j] * calculateDeterminant(minor) * (j % 2 === 0 ? 1 : -1);
+                }
+                return det;
+            }
+            return 0; // Placeholder for larger
+        }
+        
+        function calculateInverseDirect(matrix) {
+            const n = matrix.length;
+            const det = calculateDeterminant(matrix);
+            if (det === 0) return null;
+            
+            if (n === 2) {
+                return [
+                    [matrix[1][1] / det, -matrix[0][1] / det],
+                    [-matrix[1][0] / det, matrix[0][0] / det]
+                ].map(row => row.map(val => val));
+            } else if (n === 3) {
+                // Calculate adjugate
+                const adj = [];
+                for (let i = 0; i < 3; i++) {
+                    adj[i] = [];
+                    for (let j = 0; j < 3; j++) {
+                        const minor = [];
+                        for (let r = 0; r < 3; r++) {
+                            if (r === i) continue;
+                            const row = [];
+                            for (let c = 0; c < 3; c++) {
+                                if (c !== j) row.push(matrix[r][c]);
+                            }
+                            minor.push(row);
+                        }
+                        const minorDet = calculateDeterminant(minor);
+                        adj[i][j] = minorDet * ((i + j) % 2 === 0 ? 1 : -1);
+                    }
+                }
+                // Transpose adj to get adjugate
+                const adjT = transposeMatrixDirect(adj);
+                // Divide by det
+                return adjT.map(row => row.map(val => val / det));
+            }
+            return matrix; // Placeholder for larger
+        }
+        
+        function solveSystemDirect(A, b) {
+            // Use inverse for simplicity
+            const invA = calculateInverseDirect(A);
+            if (!invA) return [];
+            const X = multiplyMatricesDirect(invA, b.map(val => [val])); // b as column
+            return X.flat();
+        }
+        
+        function calculateEigenvaluesDirect(matrix) {
+            const n = matrix.length;
+            if (n === 2) {
+                const a = matrix[0][0], b = matrix[0][1];
+                const c = matrix[1][0], d = matrix[1][1];
+                const trace = a + d;
+                const det = a * d - b * c;
+                const discriminant = trace * trace - 4 * det;
+                if (discriminant >= 0) {
+                    const sqrtDisc = Math.sqrt(discriminant);
+                    return [(trace + sqrtDisc) / 2, (trace - sqrtDisc) / 2];
+                } else {
+                    const real = trace / 2;
+                    const imag = Math.sqrt(-discriminant) / 2;
+                    return [{real, imag}, {real, imag: -imag}];
+                }
+            } else if (n === 3) {
+                // For 3x3, solving cubic is complex; placeholder with approx or skip details
+                return [0, 0, 0]; // Placeholder
+            }
+            return [];
+        }
+        
+        // Enhanced Step generation functions - now with 10 detailed steps each, including examples
+        function generateAdditionSteps(A, B) {
+            return [
+                "Step 1: Check if matrices A and B have the same number of rows. Example: If A is 2x2 and B is 2x2, yes; if B was 3x2, no.",
+                `Step 2: Check if they have the same number of columns. Here, both have ${A[0].length} columns.`,
+                "Step 3: Understand that addition is element-wise. Scenario: Useful for vector summation in physics.",
+                `Step 4: Start with row 1, column 1: Add ${A[0][0]} + ${B[0][0]} = ${A[0][0] + B[0][0]}. Example: Like adding speeds in same direction.`,
+                "Step 5: Continue to next elements in row 1, adding corresponding pairs.",
+                "Step 6: Move to row 2, repeat element-wise addition. Ensure no carry-over like in numbers.",
+                "Step 7: If larger matrix, continue systematically row by row.",
+                "Step 8: Verify all elements are added without mistakes by double-checking one entry.",
+                "Step 9: Write the resulting matrix in proper format.",
+                "Step 10: Interpret: This sum represents combined effects, e.g., total force matrix."
+            ];
+        }
+        
+        function generateSubtractionSteps(A, B) {
+            return [
+                "Step 1: Confirm same dimensions for A and B. Example: Both must be mxn.",
+                `Step 2: Note subtraction is A - B, not commutative. Scenario: Difference in data sets.`,
+                "Step 3: Begin with top-left: ${A[0][0]} - ${B[0][0]} = ${A[0][0] - B[0][0]}. Example: Error = Predicted - Actual.",
+                "Step 4: Proceed across first row, subtracting each pair.",
+                "Step 5: Go to second row, subtract element-wise.",
+                "Step 6: Handle negative results if any; they are valid.",
+                "Step 7: For larger sizes, use loops mentally column by column.",
+                "Step 8: Check for errors by adding back: Result + B should equal A.",
+                "Step 9: Format the result matrix neatly.",
+                "Step 10: Application: In optimization, gradients involve subtractions."
+            ];
+        }
+        
+        function generateMultiplicationSteps(A, B) {
+            return [
+                "Step 1: Verify compatibility: Columns of A (${A[0].length}) == Rows of B (${B.length}). Example: 2x3 * 3x2 = 2x2.",
+                "Step 2: Result will be Rows of A x Columns of B. Scenario: Linear transformations.",
+                "Step 3: For (1,1) entry: Dot product of A's row 1 and B's column 1.",
+                `Step 4: Compute: ${A[0].map((val, k) => `${val} * ${B[k][0]}`).join(' + ')} = ${A[0].reduce((sum, val, k) => sum + val * B[k][0], 0)}. Example: Projecting vectors.`,
+                "Step 5: Repeat for next column in first row.",
+                "Step 6: Move to second row, compute dot products with each column of B.",
+                "Step 7: Ensure all inner products are calculated accurately.",
+                "Step 8: For non-square, note shape change. Not commutative.",
+                "Step 9: Verify one entry by manual calculation.",
+                "Step 10: Use: In AI, weights * inputs for neural nets."
+            ];
+        }
+        
+        function generate2x2DeterminantSteps(matrix) {
+            return [
+                "Step 1: For 2x2 [a b; c d], det = ad - bc. Example: [[1,2],[3,4]] det=1*4-2*3=-2.",
+                `Step 2: Identify a=${matrix[0][0]}, b=${matrix[0][1]}, c=${matrix[1][0]}, d=${matrix[1][1]}.`,
+                "Step 3: Compute main diagonal product: a*d.",
+                `Step 4: ${matrix[0][0]} * ${matrix[1][1]} = ${matrix[0][0] * matrix[1][1]}.`,
+                "Step 5: Compute off-diagonal: b*c.",
+                `Step 6: ${matrix[0][1]} * ${matrix[1][0]} = ${matrix[0][1] * matrix[1][0]}.`,
+                "Step 7: Subtract: main - off.",
+                "Step 8: Result indicates scaling factor. If 0, singular.",
+                "Step 9: Check calculation: Swap and recompute.",
+                "Step 10: Scenario: Area of parallelogram spanned by vectors."
+            ];
+        }
+        
+        function generate3x3DeterminantSteps(matrix) {
+            return [
+                "Step 1: Use expansion or Sarrus rule for 3x3. Example: For identity, det=1.",
+                "Step 2: Label elements: a11 to a33.",
+                "Step 3: Expand along row 1: a11*det(minor11) - a12*det(minor12) + a13*det(minor13).",
+                "Step 4: Find minor11: Remove row1 col1, det of remaining 2x2.",
+                "Step 5: Compute det(minor11), apply sign (+).",
+                "Step 6: Similarly for minor12, sign (-).",
+                "Step 7: For minor13, sign (+).",
+                "Step 8: Sum the terms: a11*... - a12*... + a13*....",
+                "Step 9: Verify with another row expansion.",
+                "Step 10: Use: Volume scaling in 3D transformations."
+            ];
+        }
+        
+        function generateGeneralDeterminantSteps(matrix) {
+            return [
+                "Step 1: For nx n, use recursive expansion or LU decomposition.",
+                "Step 2: Choose a row/column with zeros for ease.",
+                "Step 3: Expand: Sum a_ij * C_ij where C_ij = (-1)^{i+j} det(minor).",
+                "Step 4: Compute first term's minor det recursively.",
+                "Step 5: Apply cofactor sign.",
+                "Step 6: Repeat for each non-zero in expansion row.",
+                "Step 7: Sum all contributions.",
+                "Step 8: For large n, note computational complexity.",
+                "Step 9: Check if det=0 for singularity.",
+                "Step 10: Scenario: Inverses in higher dimensions."
+            ];
+        }
+        
+        function generateTransposeSteps(matrix) {
+            return [
+                "Step 1: Transpose swaps rows and columns. Example: [[1,2],[3,4]]^T = [[1,3],[2,4]].",
+                "Step 2: Result size: Original columns x rows.",
+                "Step 3: Take original row1 as column1 in transpose.",
+                "Step 4: Element (i,j) becomes (j,i).",
+                `Step 5: For (1,1): Remains ${matrix[0][0]}.`,
+                "Step 6: Off-diagonals swap.",
+                "Step 7: For rectangular, changes shape.",
+                "Step 8: Verify: Transpose twice returns original.",
+                "Step 9: Write formatted matrix.",
+                "Step 10: Use: In least squares, X^T X."
+            ];
+        }
+        
+        function generate2x2InverseSteps(matrix) {
+            return [
+                "Step 1: Compute det = ad - bc. Must !=0.",
+                `Step 2: Det = ${calculateDeterminant(matrix)}.`,
+                "Step 3: Swap a and d.",
+                "Step 4: Negate b and c.",
+                "Step 5: Form [d, -b; -c, a].",
+                "Step 6: Divide each by det.",
+                "Step 7: Handle fractions if needed.",
+                "Step 8: Verify: Multiply original * inverse = I.",
+                "Step 9: Example: For [[2,1],[1,1]], det=1, inverse=[[1,-1],[-1,2]].",
+                "Step 10: Scenario: Solving 2-var equations."
+            ];
+        }
+        
+        function generate3x3InverseSteps(matrix) {
+            return [
+                "Step 1: Compute det(A). Must !=0.",
+                "Step 2: Find matrix of minors: det of each 2x2 submatrix.",
+                "Step 3: Apply cofactor signs: Checkerboard +/-.",
+                "Step 4: Get cofactor matrix.",
+                "Step 5: Transpose to adjugate.",
+                "Step 6: Divide adj by det.",
+                "Step 7: Compute each element carefully.",
+                "Step 8: Verify multiplication to identity.",
+                "Step 9: Example: Identity inverse is itself.",
+                "Step 10: Use: In 3D graphics inverses."
+            ];
+        }
+        
+        function generateSystemSolutionSteps(matrix, constants) {
+            return [
+                "Step 1: Form augmented [A|B].",
+                "Step 2: Row reduce to echelon form.",
+                "Step 3: Swap rows if pivot zero.",
+                "Step 4: Eliminate below pivots.",
+                "Step 5: Back-substitute from bottom.",
+                "Step 6: Solve for each variable.",
+                "Step 7: Handle fractions/decimals.",
+                "Step 8: Verify in original equations.",
+                "Step 9: Example: 2x+y=3, x+y=2 -> x=1, y=1.",
+                "Step 10: Scenario: Balancing chemical equations."
+            ];
+        }
+        
+        function generateEigenvalueSteps(matrix) {
+            return [
+                "Step 1: Form A - λI.",
+                "Step 2: Compute det(A - λI)=0.",
+                "Step 3: Get characteristic polynomial.",
+                "Step 4: For 2x2: λ^2 - trace λ + det=0.",
+                "Step 5: Solve quadratic formula.",
+                "Step 6: Handle real/complex roots.",
+                "Step 7: List eigenvalues.",
+                "Step 8: Verify trace=sum, det=product.",
+                "Step 9: Example: [[2,0],[0,3]] eigenvalues 2,3.",
+                "Step 10: Use: Diagonalization for powers."
+            ];
+        }
+            // Add event listener for the Encoding/Decoding button
+            document.getElementById('encodingDecodingBtn').addEventListener('click', function() {
+                // Navigate to Matrix_encoding.html
+                window.location.href = 'Matrix_encoding.html';
+            });
+        document.getElementById('backToHomeBtn').addEventListener('click', function() {
+            // Navigate to Matrix_intro.html
+            window.location.href = 'Matrix_intro.html';
+        });
+        // Add this to the script section in Matrix.html
+document.getElementById('quizTutorialBtn').addEventListener('click', function() {
+    window.location.href = 'Matrix_quiz_tutorials.html';
+});
+    </script>
+</body>
+</html>

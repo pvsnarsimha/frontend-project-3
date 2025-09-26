@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Matrix Operations Visualizer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .operations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .operation-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s, background 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .operation-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .operation-card h3 {
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        .operation-card p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+        
+        .operation-card.active {
+            background: rgba(253, 187, 45, 0.2);
+            border-color: #fdbb2d;
+        }
+        
+        .visualization-section {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .matrix-input {
+            margin-bottom: 20px;
+        }
+        
+        .matrix-input h3 {
+            margin-bottom: 15px;
+            color: #fdbb2d;
+        }
+        
+        .matrix-container {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .matrix {
+            display: grid;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .matrix input {
+            width: 60px;
+            height: 40px;
+            text-align: center;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            color: white;
+        }
+        
+        button {
+            background: #fdbb2d;
+            color: #1a2a6c;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background: #ffcc44;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        .matrix-display {
+            font-family: 'Courier New', monospace;
+            white-space: pre;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+        
+        .matrix-title {
+            font-weight: bold;
+            margin: 10px 0 5px 0;
+            color: #fdbb2d;
+        }
+        
+        .error {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .info {
+            color: #4dabf7;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 768px) {
+            .operations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .matrix input {
+                width: 50px;
+                height: 35px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Advanced Matrix Operations Visualizer</h1>
+            <p class="subtitle">Interactive tool for understanding key matrix decompositions and operations</p>
+        </header>
+                <button onclick="goToMatrixEncoding()" style="background: #1a2a6c; color: white; border: 1px solid #fdbb2d; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
+            ← Back to Encoding/Decoding Matrix
+        </button>
+
+        <!-- Add this inside the header section, after the subtitle -->
+<button onclick="goToMainMatrixPage()" style="background: #1a2a6c; color: white; border: 1px solid #fdbb2d; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-top: 10px;">
+    <i class="fas fa-arrow-left"></i> Back to Main Matrix Operations
+</button>
+        <div class="operations-grid" id="operationsGrid">
+            <!-- Operation cards will be generated by JavaScript -->
+        </div>
+        
+        <div class="visualization-section">
+            <h2 id="selectedOperation">Select an operation above</h2>
+            
+            <div class="matrix-input">
+                <h3>Matrix A</h3>
+                <div class="matrix-container">
+                    <div class="matrix" id="matrixA">
+                        <!-- Matrix inputs will be generated by JavaScript -->
+                    </div>
+                    <button onclick="changeMatrixSize('A')">Change Size</button>
+                    <button onclick="generateRandomMatrix('A')">Random Matrix</button>
+                </div>
+                
+                <div id="matrixBContainer" style="display: none;">
+                    <h3>Matrix B</h3>
+                    <div class="matrix-container">
+                        <div class="matrix" id="matrixB">
+                            <!-- Matrix inputs will be generated by JavaScript -->
+                        </div>
+                        <button onclick="changeMatrixSize('B')">Change Size</button>
+                        <button onclick="generateRandomMatrix('B')">Random Matrix</button>
+                    </div>
+                </div>
+                
+                <div id="vectorBContainer" style="display: none;">
+                    <h3>Vector b (for Ax=b)</h3>
+                    <div class="matrix-container">
+                        <div class="matrix" id="vectorB">
+                            <!-- Vector inputs will be generated by JavaScript -->
+                        </div>
+                        <button onclick="changeVectorSize()">Change Size</button>
+                        <button onclick="generateRandomVector()">Random Vector</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="calculateOperation()" id="calculateBtn" style="display: none;">Calculate</button>
+            
+            <div class="result" id="resultContainer" style="display: none;">
+                <h3>Result</h3>
+                <div id="resultMatrices"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Advanced Matrix Operations Visualizer | Designed for B.Tech and Intermediate Students</p>
+        </footer>
+    </div>
+
+    <script>
+        // Matrix operations data
+        const operations = [
+            {
+                id: 'lu',
+                name: 'LU Decomposition',
+                description: 'Factorizes a matrix into lower and upper triangular matrices',
+                needsVector: true,
+                matrixType: 'square'
+            },
+            {
+                id: 'qr',
+                name: 'QR Decomposition',
+                description: 'Decomposes a matrix into an orthogonal matrix and an upper triangular matrix',
+                needsVector: false,
+                matrixType: 'any'
+            },
+            {
+                id: 'cholesky',
+                name: 'Cholesky Decomposition',
+                description: 'Decomposes a symmetric positive-definite matrix into a lower triangular matrix and its transpose',
+                needsVector: true,
+                matrixType: 'symmetric-positive-definite'
+            },
+            {
+                id: 'svd',
+                name: 'Singular Value Decomposition (SVD)',
+                description: 'Factorizes a matrix into three matrices: U, Σ, and V^T',
+                needsVector: false,
+                matrixType: 'any'
+            },
+            {
+                id: 'eigen',
+                name: 'Eigendecomposition',
+                description: 'Decomposes a matrix into its eigenvectors and eigenvalues',
+                needsVector: false,
+                matrixType: 'square'
+            },
+            {
+                id: 'pseudoinverse',
+                name: 'Pseudoinverse (Moore-Penrose)',
+                description: 'Generalized inverse for non-square matrices',
+                needsVector: true,
+                matrixType: 'any'
+            },
+            {
+                id: 'exponential',
+                name: 'Matrix Exponential',
+                description: 'Computes e^A for a square matrix A',
+                needsVector: false,
+                matrixType: 'square'
+            },
+            {
+                id: 'pca',
+                name: 'Principal Component Analysis (PCA)',
+                description: 'Transforms data to a new coordinate system with maximum variance',
+                needsVector: false,
+                matrixType: 'any'
+            },
+            {
+                id: 'kronecker',
+                name: 'Kronecker Product',
+                description: 'Computes the tensor product of two matrices',
+                needsMatrixB: true,
+                matrixType: 'any'
+            },
+            {
+                id: 'sylvester',
+                name: 'Sylvester Equation',
+                description: 'Solves AX + XB = C for X',
+                needsMatrixB: true,
+                matrixType: 'square'
+            }
+        ];
+
+        // Current state
+        let currentOperation = null;
+        let matrixSizeA = { rows: 3, cols: 3 };
+        let matrixSizeB = { rows: 2, cols: 2 };
+        let vectorSize = 3;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            createOperationCards();
+            createMatrixInput('A', matrixSizeA.rows, matrixSizeA.cols);
+            
+            // Set default values for matrix A (symmetric positive-definite for Cholesky)
+            setDefaultMatrixValues('A', [
+                [4, 1, 1],
+                [1, 3, 2],
+                [1, 2, 5]
+            ]);
+        });
+
+        // Create operation selection cards
+        function createOperationCards() {
+            const grid = document.getElementById('operationsGrid');
+            
+            operations.forEach(op => {
+                const card = document.createElement('div');
+                card.className = 'operation-card';
+                card.innerHTML = `
+                    <h3>${op.name}</h3>
+                    <p>${op.description}</p>
+                    <p class="info">Matrix type: ${op.matrixType}</p>
+                `;
+                card.addEventListener('click', () => selectOperation(op.id));
+                grid.appendChild(card);
+            });
+        }
+
+        // Select an operation
+        function selectOperation(opId) {
+            document.querySelectorAll('.operation-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            event.currentTarget.classList.add('active');
+            
+            currentOperation = operations.find(op => op.id === opId);
+            document.getElementById('selectedOperation').textContent = currentOperation.name;
+            
+            const matrixBContainer = document.getElementById('matrixBContainer');
+            const vectorBContainer = document.getElementById('vectorBContainer');
+            const calculateBtn = document.getElementById('calculateBtn');
+            
+            if (currentOperation.needsMatrixB) {
+                matrixBContainer.style.display = 'block';
+                vectorBContainer.style.display = 'none';
+                createMatrixInput('B', matrixSizeB.rows, matrixSizeB.cols);
+                setDefaultMatrixValues('B', generateSampleMatrix(matrixSizeB.rows, matrixSizeB.cols));
+            } else if (currentOperation.needsVector) {
+                matrixBContainer.style.display = 'none';
+                vectorBContainer.style.display = 'block';
+                createVectorInput(matrixSizeA.rows);
+                for (let i = 0; i < matrixSizeA.rows; i++) {
+                    document.getElementById(`vectorB_${i}`).value = (i + 1).toString();
+                }
+            } else {
+                matrixBContainer.style.display = 'none';
+                vectorBContainer.style.display = 'none';
+            }
+            
+            calculateBtn.style.display = 'block';
+            document.getElementById('resultContainer').style.display = 'none';
+        }
+
+        // Create matrix input fields
+        function createMatrixInput(matrixId, rows, cols) {
+            const container = document.getElementById(`matrix${matrixId}`);
+            container.innerHTML = '';
+            container.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.value = '0';
+                    input.id = `matrix${matrixId}_${i}_${j}`;
+                    container.appendChild(input);
+                }
+            }
+            
+            if (matrixId === 'A') {
+                matrixSizeA = { rows, cols };
+            } else {
+                matrixSizeB = { rows, cols };
+            }
+        }
+
+        // Create vector input fields
+        function createVectorInput(size) {
+            const container = document.getElementById('vectorB');
+            container.innerHTML = '';
+            container.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            
+            for (let i = 0; i < size; i++) {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.value = '0';
+                input.id = `vectorB_${i}`;
+                container.appendChild(input);
+            }
+            
+            vectorSize = size;
+        }
+
+        // Change matrix size
+        function changeMatrixSize(matrixId) {
+            const rows = parseInt(prompt(`Enter number of rows for Matrix ${matrixId}:`, matrixId === 'A' ? matrixSizeA.rows : matrixSizeB.rows));
+            const cols = parseInt(prompt(`Enter number of columns for Matrix ${matrixId}:`, matrixId === 'A' ? matrixSizeA.cols : matrixSizeB.cols));
+            
+            if (rows > 0 && cols > 0) {
+                createMatrixInput(matrixId, rows, cols);
+                if (matrixId === 'A') {
+                    setDefaultMatrixValues('A', generateSampleMatrix(rows, cols));
+                } else {
+                    setDefaultMatrixValues('B', generateSampleMatrix(rows, cols));
+                }
+            }
+        }
+
+        // Change vector size
+        function changeVectorSize() {
+            const size = parseInt(prompt('Enter size for vector b:', vectorSize));
+            
+            if (size > 0) {
+                createVectorInput(size);
+                for (let i = 0; i < size; i++) {
+                    document.getElementById(`vectorB_${i}`).value = (i + 1).toString();
+                }
+            }
+        }
+
+        // Generate random matrix
+        function generateRandomMatrix(matrixId) {
+            const size = matrixId === 'A' ? matrixSizeA : matrixSizeB;
+            const rows = size.rows;
+            const cols = size.cols;
+            
+            // Generate different types of matrices based on the operation
+            let matrix = [];
+            
+            if (currentOperation && currentOperation.id === 'cholesky') {
+                // For Cholesky, generate a symmetric positive-definite matrix
+                matrix = generateSymmetricPositiveDefiniteMatrix(rows, cols);
+            } else if (currentOperation && currentOperation.id === 'lu') {
+                // For LU, generate a well-conditioned square matrix
+                matrix = generateWellConditionedMatrix(rows, cols);
+            } else if (currentOperation && currentOperation.matrixType === 'square' && rows !== cols) {
+                // Ensure square matrix for operations that require it
+                const squareSize = Math.max(rows, cols);
+                matrix = generateWellConditionedMatrix(squareSize, squareSize);
+                if (matrixId === 'A') {
+                    createMatrixInput('A', squareSize, squareSize);
+                } else {
+                    createMatrixInput('B', squareSize, squareSize);
+                }
+            } else {
+                // For other operations, generate a general matrix
+                for (let i = 0; i < rows; i++) {
+                    const row = [];
+                    for (let j = 0; j < cols; j++) {
+                        row.push(Math.floor(Math.random() * 10) - 4);
+                    }
+                    matrix.push(row);
+                }
+            }
+            
+            // Set the matrix values
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    document.getElementById(`matrix${matrixId}_${i}_${j}`).value = matrix[i][j].toString();
+                }
+            }
+        }
+
+        // Generate symmetric positive-definite matrix for Cholesky
+        function generateSymmetricPositiveDefiniteMatrix(rows, cols) {
+            // Ensure square matrix for Cholesky
+            if (rows !== cols) {
+                rows = cols = Math.max(rows, cols);
+            }
+            
+            // Generate a random matrix
+            const A = [];
+            for (let i = 0; i < rows; i++) {
+                const row = [];
+                for (let j = 0; j < cols; j++) {
+                    row.push(Math.random() * 4 - 2);
+                }
+                A.push(row);
+            }
+            
+            // Make it symmetric: A = (A + A')/2
+            for (let i = 0; i < rows; i++) {
+                for (let j = i; j < cols; j++) {
+                    if (i === j) {
+                        A[i][j] = Math.abs(A[i][j]) + rows; // Ensure diagonal dominance
+                    } else {
+                        const val = (A[i][j] + A[j][i]) / 2;
+                        A[i][j] = val;
+                        A[j][i] = val;
+                    }
+                }
+            }
+            
+            return A;
+        }
+
+        // Generate well-conditioned matrix for LU decomposition
+        function generateWellConditionedMatrix(rows, cols) {
+            // Ensure square matrix for LU
+            if (rows !== cols) {
+                rows = cols = Math.max(rows, cols);
+            }
+            
+            // Generate a diagonally dominant matrix
+            const A = [];
+            for (let i = 0; i < rows; i++) {
+                const row = [];
+                let rowSum = 0;
+                for (let j = 0; j < cols; j++) {
+                    if (i !== j) {
+                        const val = Math.random() * 2 - 1;
+                        row.push(val);
+                        rowSum += Math.abs(val);
+                    } else {
+                        row.push(0); // Placeholder for diagonal
+                    }
+                }
+                // Make diagonally dominant
+                row[i] = rowSum + 1 + Math.random();
+                A.push(row);
+            }
+            
+            return A;
+        }
+
+        // Generate random vector
+        function generateRandomVector() {
+            for (let i = 0; i < vectorSize; i++) {
+                const value = Math.floor(Math.random() * 10) + 1;
+                document.getElementById(`vectorB_${i}`).value = value.toString();
+            }
+        }
+
+        // Set default matrix values
+        function setDefaultMatrixValues(matrixId, values) {
+            const rows = values.length;
+            const cols = values[0].length;
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const input = document.getElementById(`matrix${matrixId}_${i}_${j}`);
+                    if (input) {
+                        input.value = values[i][j].toString();
+                    }
+                }
+            }
+        }
+
+        // Generate a sample matrix (symmetric positive-definite for Cholesky)
+        function generateSampleMatrix(rows, cols) {
+            const matrix = [];
+            for (let i = 0; i < rows; i++) {
+                const row = [];
+                for (let j = 0; j < cols; j++) {
+                    if (i === j) {
+                        row.push(2 + Math.random()); // Ensure diagonal dominance
+                    } else if (Math.abs(i - j) === 1) {
+                        row.push(0.5 * Math.random());
+                    } else {
+                        row.push(0);
+                    }
+                }
+                matrix.push(row);
+            }
+            // Ensure symmetry for Cholesky
+            for (let i = 0; i < rows; i++) {
+                for (let j = i + 1; j < cols; j++) {
+                    matrix[j][i] = matrix[i][j];
+                }
+            }
+            return matrix;
+        }
+
+        // Calculate the selected operation
+        function calculateOperation() {
+            if (!currentOperation) {
+                alert('Please select an operation first.');
+                return;
+            }
+            
+            try {
+                const matrixA = getMatrixValues('A', matrixSizeA.rows, matrixSizeA.cols);
+                let result;
+                
+                // Validate matrix type for the operation
+                if (currentOperation.matrixType === 'square' && matrixSizeA.rows !== matrixSizeA.cols) {
+                    throw new Error(`This operation requires a square matrix (${matrixSizeA.rows}x${matrixSizeA.cols} is not square)`);
+                }
+                
+                if (currentOperation.matrixType === 'symmetric-positive-definite') {
+                    if (matrixSizeA.rows !== matrixSizeA.cols) {
+                        throw new Error('Cholesky decomposition requires a square matrix');
+                    }
+                    if (!isSymmetric(matrixA)) {
+                        throw new Error('Cholesky decomposition requires a symmetric matrix');
+                    }
+                }
+                
+                switch (currentOperation.id) {
+                    case 'lu':
+                        const vectorB = getVectorValues(vectorSize);
+                        result = performLUDecomposition(matrixA, vectorB);
+                        break;
+                    case 'qr':
+                        result = performQRDecomposition(matrixA);
+                        break;
+                    case 'cholesky':
+                        const vectorBChol = getVectorValues(vectorSize);
+                        result = performCholeskyDecomposition(matrixA, vectorBChol);
+                        break;
+                    case 'svd':
+                        result = performSVD(matrixA);
+                        break;
+                    case 'eigen':
+                        result = performEigenDecomposition(matrixA);
+                        break;
+                    case 'pseudoinverse':
+                        const vectorBPseudo = getVectorValues(vectorSize);
+                        result = performPseudoinverse(matrixA, vectorBPseudo);
+                        break;
+                    case 'exponential':
+                        result = performMatrixExponential(matrixA);
+                        break;
+                    case 'pca':
+                        result = performPCA(matrixA);
+                        break;
+                    case 'kronecker':
+                        const matrixB = getMatrixValues('B', matrixSizeB.rows, matrixSizeB.cols);
+                        result = performKroneckerProduct(matrixA, matrixB);
+                        break;
+                    case 'sylvester':
+                        const matrixBSylvester = getMatrixValues('B', matrixSizeB.rows, matrixSizeB.cols);
+                        result = solveSylvesterEquation(matrixA, matrixBSylvester);
+                        break;
+                    default:
+                        result = `<div class="error">Operation not implemented yet.</div>`;
+                }
+                
+                document.getElementById('resultMatrices').innerHTML = result;
+                document.getElementById('resultContainer').style.display = 'block';
+                
+            } catch (error) {
+                document.getElementById('resultMatrices').innerHTML = `<div class="error">Error: ${error.message}</div>`;
+                document.getElementById('resultContainer').style.display = 'block';
+            }
+        }
+
+        // Check if matrix is symmetric
+        function isSymmetric(matrix) {
+            const rows = matrix.length;
+            const cols = matrix[0].length;
+            
+            if (rows !== cols) return false;
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < i; j++) {
+                    if (Math.abs(matrix[i][j] - matrix[j][i]) > 1e-10) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        // Get matrix values from input fields
+        function getMatrixValues(matrixId, rows, cols) {
+            const matrix = [];
+            for (let i = 0; i < rows; i++) {
+                const row = [];
+                for (let j = 0; j < cols; j++) {
+                    const value = parseFloat(document.getElementById(`matrix${matrixId}_${i}_${j}`).value);
+                    if (isNaN(value)) {
+                        throw new Error(`Invalid value in Matrix ${matrixId} at position (${i+1}, ${j+1})`);
+                    }
+                    row.push(value);
+                }
+                matrix.push(row);
+            }
+            return matrix;
+        }
+
+        // Get vector values from input fields
+        function getVectorValues(size) {
+            const vector = [];
+            for (let i = 0; i < size; i++) {
+                const value = parseFloat(document.getElementById(`vectorB_${i}`).value);
+                if (isNaN(value)) {
+                    throw new Error(`Invalid value in vector b at position ${i+1}`);
+                }
+                vector.push(value);
+            }
+            return vector;
+        }
+
+        // Matrix operation implementations
+function performLUDecomposition(matrixA, vectorB) {
+    try {
+        // Validate matrix dimensions
+        const rows = matrixA.length;
+        const cols = matrixA[0].length;
+        if (rows !== cols) {
+            throw new Error('Matrix A must be square for LU decomposition');
+        }
+
+        // Validate vector size
+        if (vectorB.length !== rows) {
+            throw new Error('Vector b must have the same number of rows as Matrix A');
+        }
+
+        // Check for valid numeric values
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                if (isNaN(matrixA[i][j]) || matrixA[i][j] === undefined) {
+                    throw new Error(`Invalid value in Matrix A at position (${i+1}, ${j+1})`);
+                }
+            }
+        }
+        for (let i = 0; i < vectorB.length; i++) {
+            if (isNaN(vectorB[i]) || vectorB[i] === undefined) {
+                throw new Error(`Invalid value in vector b at position ${i+1}`);
+            }
+        }
+
+        // Manual LU decomposition using Doolittle's method (matching main.py)
+        const n = rows;
+        const L = Array(n).fill().map(() => Array(n).fill(0));
+        const U = Array(n).fill().map(() => Array(n).fill(0));
+        
+        // Perform LU decomposition
+        for (let i = 0; i < n; i++) {
+            // Upper Triangular
+            for (let k = i; k < n; k++) {
+                let sum = 0;
+                for (let j = 0; j < i; j++) {
+                    sum += L[i][j] * U[j][k];
+                }
+                U[i][k] = matrixA[i][k] - sum;
+            }
+            
+            // Lower Triangular
+            for (let k = i; k < n; k++) {
+                if (i === k) {
+                    L[i][i] = 1; // Diagonal as 1
+                } else {
+                    let sum = 0;
+                    for (let j = 0; j < i; j++) {
+                        sum += L[k][j] * U[j][i];
+                    }
+                    L[k][i] = (matrixA[k][i] - sum) / U[i][i];
+                }
+            }
+        }
+
+        // Verify the decomposition: A = L * U
+        const verification = multiplyMatrices(L, U);
+        const verificationError = calculateMatrixDifference(matrixA, verification);
+        
+        // Solve the system using forward and backward substitution
+        const x = solveLUSystem(L, U, vectorB);
+
+        return `
+            <div class="matrix-title">L (Lower triangular):</div>
+            <div class="matrix-display">${formatMatrix(L)}</div>
+            <div class="matrix-title">U (Upper triangular):</div>
+            <div class="matrix-display">${formatMatrix(U)}</div>
+            <div class="matrix-title">Verification (L × U):</div>
+            <div class="matrix-display">${formatMatrix(verification)}</div>
+            <div class="matrix-title">Verification Error (||A - LU||): ${verificationError.toExponential(6)}</div>
+            <div class="matrix-title">Solution x to Ax=b:</div>
+            <div class="matrix-display">${formatMatrix([x])}</div>
+        `;
+    } catch (error) {
+        return `<div class="error">Error in LU decomposition: ${error.message}</div>`;
+    }
+}
+
+// Helper function to solve Ly = b (forward substitution)
+function solveLy_b(L, b) {
+    const n = b.length;
+    const y = Array(n).fill(0);
+    
+    for (let i = 0; i < n; i++) {
+        let sum = 0;
+        for (let j = 0; j < i; j++) {
+            sum += L[i][j] * y[j];
+        }
+        y[i] = (b[i] - sum) / L[i][i];
+    }
+    
+    return y;
+}
+
+// Helper function to solve Ux = y (backward substitution)
+function solveUx_y(U, y) {
+    const n = y.length;
+    const x = Array(n).fill(0);
+    
+    for (let i = n - 1; i >= 0; i--) {
+        let sum = 0;
+        for (let j = i + 1; j < n; j++) {
+            sum += U[i][j] * x[j];
+        }
+        x[i] = (y[i] - sum) / U[i][i];
+    }
+    
+    return x;
+}
+
+// Main LU system solver
+function solveLUSystem(L, U, b) {
+    const y = solveLy_b(L, b);
+    const x = solveUx_y(U, y);
+    return x;
+}
+
+// Helper function to multiply two matrices
+function multiplyMatrices(A, B) {
+    const rowsA = A.length;
+    const colsA = A[0].length;
+    const rowsB = B.length;
+    const colsB = B[0].length;
+    
+    if (colsA !== rowsB) {
+        throw new Error('Cannot multiply matrices: incompatible dimensions');
+    }
+    
+    const result = Array(rowsA).fill().map(() => Array(colsB).fill(0));
+    
+    for (let i = 0; i < rowsA; i++) {
+        for (let j = 0; j < colsB; j++) {
+            let sum = 0;
+            for (let k = 0; k < colsA; k++) {
+                sum += A[i][k] * B[k][j];
+            }
+            result[i][j] = sum;
+        }
+    }
+    
+    return result;
+}
+
+// Helper function to calculate matrix difference norm
+function calculateMatrixDifference(A, B) {
+    const rows = A.length;
+    const cols = A[0].length;
+    let totalDiff = 0;
+    
+    for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+            totalDiff += Math.abs(A[i][j] - B[i][j]);
+        }
+    }
+    
+    return totalDiff;
+}
+
+        function performCholeskyDecomposition(matrixA, vectorB) {
+            try {
+                // Validate matrix dimensions
+                const rows = matrixA.length;
+                const cols = matrixA[0].length;
+                if (rows !== cols) {
+                    throw new Error('Matrix must be square for Cholesky decomposition');
+                }
+
+                // Validate vector size
+                if (vectorB.length !== rows) {
+                    throw new Error('Vector b must have the same number of rows as Matrix A');
+                }
+
+                // Check if matrix is symmetric
+                if (!isSymmetric(matrixA)) {
+                    throw new Error('Matrix must be symmetric for Cholesky decomposition');
+                }
+
+                // Manual Cholesky decomposition implementation
+                const L = [];
+                for (let i = 0; i < rows; i++) {
+                    L.push(new Array(rows).fill(0));
+                }
+
+                // Perform Cholesky decomposition
+                for (let i = 0; i < rows; i++) {
+                    for (let j = 0; j <= i; j++) {
+                        let sum = 0;
+                        
+                        if (j === i) {
+                            // Diagonal elements
+                            for (let k = 0; k < j; k++) {
+                                sum += L[j][k] * L[j][k];
+                            }
+                            const diagVal = matrixA[j][j] - sum;
+                            if (diagVal <= 0) {
+                                throw new Error('Matrix is not positive definite');
+                            }
+                            L[j][j] = Math.sqrt(diagVal);
+                        } else {
+                            // Off-diagonal elements
+                            for (let k = 0; k < j; k++) {
+                                sum += L[i][k] * L[j][k];
+                            }
+                            L[i][j] = (matrixA[i][j] - sum) / L[j][j];
+                        }
+                    }
+                }
+
+                // Create L matrix
+                const L_matrix = math.matrix(L);
+                const LT = math.transpose(L_matrix);
+
+                // Solve the system: L * y = b, then L^T * x = y
+                const b_vector = math.matrix(vectorB);
+                const y = forwardSubstitution(L, vectorB);
+                const x = backwardSubstitution(LT.toArray(), y);
+
+                return `
+                    <div class="matrix-title">L (Lower triangular):</div>
+                    <div class="matrix-display">${formatMatrix(L)}</div>
+                    <div class="matrix-title">L^T (Transpose of L):</div>
+                    <div class="matrix-display">${formatMatrix(LT.toArray())}</div>
+                    <div class="matrix-title">Solution x to Ax=b:</div>
+                    <div class="matrix-display">${formatMatrix([x])}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in Cholesky decomposition: ${error.message}</div>`;
+            }
+        }
+
+        // Forward substitution for lower triangular matrix
+        function forwardSubstitution(L, b) {
+            const n = L.length;
+            const y = new Array(n).fill(0);
+            
+            for (let i = 0; i < n; i++) {
+                let sum = 0;
+                for (let j = 0; j < i; j++) {
+                    sum += L[i][j] * y[j];
+                }
+                y[i] = (b[i] - sum) / L[i][i];
+            }
+            
+            return y;
+        }
+
+        // Backward substitution for upper triangular matrix
+        function backwardSubstitution(U, y) {
+            const n = U.length;
+            const x = new Array(n).fill(0);
+            
+            for (let i = n - 1; i >= 0; i--) {
+                let sum = 0;
+                for (let j = i + 1; j < n; j++) {
+                    sum += U[i][j] * x[j];
+                }
+                x[i] = (y[i] - sum) / U[i][i];
+            }
+            
+            return x;
+        }
+
+        function performQRDecomposition(matrixA) {
+            try {
+                const A = math.matrix(matrixA);
+                
+                // Manual QR decomposition using Gram-Schmidt process
+                const rows = matrixA.length;
+                const cols = matrixA[0].length;
+                
+                const Q = [];
+                const R = [];
+                
+                // Initialize R as zero matrix
+                for (let i = 0; i < cols; i++) {
+                    R.push(new Array(cols).fill(0));
+                }
+                
+                // Gram-Schmidt process
+                for (let j = 0; j < cols; j++) {
+                    let v = [];
+                    for (let i = 0; i < rows; i++) {
+                        v.push(matrixA[i][j]);
+                    }
+                    
+                    for (let i = 0; i < j; i++) {
+                        // Project v onto Q[i]
+                        let dot = 0;
+                        for (let k = 0; k < rows; k++) {
+                            dot += Q[i][k] * matrixA[k][j];
+                        }
+                        R[i][j] = dot;
+                        
+                        // Subtract projection
+                        for (let k = 0; k < rows; k++) {
+                            v[k] -= dot * Q[i][k];
+                        }
+                    }
+                    
+                    // Normalize v to get Q[j]
+                    let norm = 0;
+                    for (let k = 0; k < rows; k++) {
+                        norm += v[k] * v[k];
+                    }
+                    norm = Math.sqrt(norm);
+                    
+                    if (norm < 1e-10) {
+                        throw new Error('Matrix is rank deficient');
+                    }
+                    
+                    const q = [];
+                    for (let k = 0; k < rows; k++) {
+                        q.push(v[k] / norm);
+                    }
+                    Q.push(q);
+                    
+                    R[j][j] = norm;
+                }
+                
+                // Transpose Q to get the standard form
+                const Q_transposed = [];
+                for (let i = 0; i < rows; i++) {
+                    const row = [];
+                    for (let j = 0; j < cols; j++) {
+                        row.push(Q[j][i]);
+                    }
+                    Q_transposed.push(row);
+                }
+                
+                return `
+                    <div class="matrix-title">Q (Orthogonal):</div>
+                    <div class="matrix-display">${formatMatrix(Q_transposed)}</div>
+                    <div class="matrix-title">R (Upper triangular):</div>
+                    <div class="matrix-display">${formatMatrix(R)}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in QR decomposition: ${error.message}</div>`;
+            }
+        }
+
+        function performSVD(matrixA) {
+            try {
+                // Manual SVD using power iteration method (simplified)
+                const rows = matrixA.length;
+                const cols = matrixA[0].length;
+                
+                // For simplicity, we'll compute only the first singular value/vectors
+                // In a full implementation, you would iterate for all singular values
+                
+                const A = math.matrix(matrixA);
+                const AT = math.transpose(A);
+                const ATA = math.multiply(AT, A);
+                
+                // Use eigendecomposition of ATA to get singular values and right singular vectors
+                const eigs = math.eigs(ATA);
+                const eigenvalues = Array.isArray(eigs.values) ? eigs.values : eigs.values.valueOf();
+                const V = safeToArray(eigs.vectors);
+                
+                // Sort by eigenvalue (descending)
+                const sortedIndices = eigenvalues.map((val, idx) => [val, idx])
+                    .sort((a, b) => b[0] - a[0])
+                    .map(item => item[1]);
+                
+                const singularValues = sortedIndices.map(idx => Math.sqrt(Math.max(0, eigenvalues[idx])));
+                const sortedV = sortedIndices.map(idx => V[idx]);
+                
+                // Compute U from A and V
+                const U = [];
+                for (let i = 0; i < rows; i++) {
+                    const row = [];
+                    for (let j = 0; j < Math.min(cols, rows); j++) {
+                        let sum = 0;
+                        for (let k = 0; k < cols; k++) {
+                            sum += matrixA[i][k] * sortedV[j][k];
+                        }
+                        row.push(sum / singularValues[j]);
+                    }
+                    U.push(row);
+                }
+                
+                // Create sigma matrix
+                const sigmaMatrix = [];
+                for (let i = 0; i < Math.min(rows, cols); i++) {
+                    const row = new Array(cols).fill(0);
+                    row[i] = singularValues[i];
+                    sigmaMatrix.push(row);
+                }
+                
+                return `
+                    <div class="matrix-title">U (Left singular vectors):</div>
+                    <div class="matrix-display">${formatMatrix(U)}</div>
+                    <div class="matrix-title">Σ (Singular values):</div>
+                    <div class="matrix-display">${formatMatrix(sigmaMatrix)}</div>
+                    <div class="matrix-title">V^T (Right singular vectors transposed):</div>
+                    <div class="matrix-display">${formatMatrix(math.transpose(math.matrix(sortedV)).toArray())}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in SVD: ${error.message}</div>`;
+            }
+        }
+
+        function performEigenDecomposition(matrixA) {
+            try {
+                const A = math.matrix(matrixA);
+                
+                // Check if matrix is square
+                if (matrixA.length !== matrixA[0].length) {
+                    throw new Error('Matrix must be square for eigendecomposition');
+                }
+                
+                const eigs = math.eigs(A);
+                
+                if (!eigs || !eigs.values || !eigs.vectors) {
+                    throw new Error('Eigendecomposition failed - invalid result structure');
+                }
+                
+                const diagMatrix = [];
+                const eigenvalues = Array.isArray(eigs.values) ? eigs.values : eigs.values.valueOf();
+                
+                for (let i = 0; i < eigenvalues.length; i++) {
+                    const row = new Array(eigenvalues.length).fill(0);
+                    row[i] = eigenvalues[i];
+                    diagMatrix.push(row);
+                }
+                
+                return `
+                    <div class="matrix-title">Eigenvalues (Diagonal Matrix):</div>
+                    <div class="matrix-display">${formatMatrix(diagMatrix)}</div>
+                    <div class="matrix-title">Eigenvectors (Columns):</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(eigs.vectors))}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in eigendecomposition: ${error.message}</div>`;
+            }
+        }
+
+        function performPseudoinverse(matrixA, vectorB) {
+            try {
+                const A = math.matrix(matrixA);
+                const b = math.matrix(vectorB);
+                
+                const APlus = math.pinv(A);
+                const x = math.multiply(APlus, b);
+                
+                return `
+                    <div class="matrix-title">A⁺ (Pseudoinverse):</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(APlus))}</div>
+                    <div class="matrix-title">Solution x to Ax≈b:</div>
+                    <div class="matrix-display">${formatMatrix([safeToArray(x)])}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in pseudoinverse: ${error.message}</div>`;
+            }
+        }
+
+        function performMatrixExponential(matrixA) {
+            try {
+                const A = math.matrix(matrixA);
+                
+                // Check if matrix is square
+                if (matrixA.length !== matrixA[0].length) {
+                    throw new Error('Matrix must be square for matrix exponential');
+                }
+                
+                // Manual matrix exponential using Taylor series (first few terms)
+                const n = matrixA.length;
+                let expA = math.identity(n);
+                let term = math.identity(n);
+                
+                // Use Taylor series: e^A = I + A + A^2/2! + A^3/3! + ...
+                for (let k = 1; k <= 10; k++) {
+                    term = math.multiply(term, math.divide(A, k));
+                    expA = math.add(expA, term);
+                }
+                
+                return `
+                    <div class="matrix-title">e^A (Matrix Exponential):</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(expA))}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in matrix exponential: ${error.message}</div>`;
+            }
+        }
+
+        function performPCA(matrixA) {
+            try {
+                const A = math.matrix(matrixA);
+                
+                // Center the data (subtract mean from each column)
+                const means = [];
+                const cols = matrixA[0].length;
+                
+                for (let j = 0; j < cols; j++) {
+                    let sum = 0;
+                    for (let i = 0; i < matrixA.length; i++) {
+                        sum += matrixA[i][j];
+                    }
+                    means.push(sum / matrixA.length);
+                }
+                
+                const centered = [];
+                for (let i = 0; i < matrixA.length; i++) {
+                    const row = [];
+                    for (let j = 0; j < cols; j++) {
+                        row.push(matrixA[i][j] - means[j]);
+                    }
+                    centered.push(row);
+                }
+                
+                const A_centered = math.matrix(centered);
+                
+                // Compute covariance matrix
+                const cov = math.multiply(math.transpose(A_centered), A_centered);
+                const covScaled = math.divide(cov, matrixA.length - 1);
+                
+                // Compute eigenvalues and eigenvectors
+                const eigs = math.eigs(covScaled);
+                
+                const eigenvalues = Array.isArray(eigs.values) ? eigs.values : eigs.values.valueOf();
+                const eigenvectors = safeToArray(eigs.vectors);
+                
+                // Sort by eigenvalue (descending)
+                const sortedIndices = eigenvalues.map((val, idx) => [val, idx])
+                    .sort((a, b) => b[0] - a[0])
+                    .map(item => item[1]);
+                
+                const sortedEigenvalues = sortedIndices.map(idx => eigenvalues[idx]);
+                const sortedEigenvectors = sortedIndices.map(idx => eigenvectors[idx]);
+                
+                // Project data onto principal components
+                const projected = math.multiply(A_centered, math.transpose(math.matrix(sortedEigenvectors)));
+                
+                return `
+                    <div class="matrix-title">Centered Data (Mean subtracted):</div>
+                    <div class="matrix-display">${formatMatrix(centered)}</div>
+                    <div class="matrix-title">Covariance Matrix:</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(covScaled))}</div>
+                    <div class="matrix-title">Principal Components (Eigenvectors):</div>
+                    <div class="matrix-display">${formatMatrix(sortedEigenvectors)}</div>
+                    <div class="matrix-title">Eigenvalues (Variance explained):</div>
+                    <div class="matrix-display">${formatMatrix([sortedEigenvalues])}</div>
+                    <div class="matrix-title">Projected Data:</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(projected))}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in PCA: ${error.message}</div>`;
+            }
+        }
+
+        function performKroneckerProduct(matrixA, matrixB) {
+            try {
+                const A = math.matrix(matrixA);
+                const B = math.matrix(matrixB);
+                
+                const result = math.kron(A, B);
+                
+                return `
+                    <div class="matrix-title">A ⊗ B (Kronecker Product):</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(result))}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error in Kronecker product: ${error.message}</div>`;
+            }
+        }
+
+        function solveSylvesterEquation(matrixA, matrixB) {
+            try {
+                const A = math.matrix(matrixA);
+                const B = math.matrix(matrixB);
+                
+                // Check if matrices are square
+                if (matrixA.length !== matrixA[0].length || matrixB.length !== matrixB[0].length) {
+                    throw new Error('Both matrices must be square for Sylvester equation');
+                }
+                
+                // Create a random matrix C of appropriate dimensions
+                const C = math.matrix(math.random([matrixA.length, matrixB.length], 1, 5));
+                
+                // Solve AX + XB = C for X
+                // This is a simplified implementation - in practice, you'd use Bartels-Stewart algorithm
+                
+                // For demonstration, we'll use a numerical approach
+                const I_A = math.identity(matrixA.length);
+                const I_B = math.identity(matrixB.length);
+                
+                // Convert to vector form: (I ⊗ A + B^T ⊗ I) vec(X) = vec(C)
+                const kron1 = math.kron(I_B, A);
+                const kron2 = math.kron(math.transpose(B), I_A);
+                const M = math.add(kron1, kron2);
+                
+                const c_vec = math.flatten(C);
+                const x_vec = math.lusolve(M, c_vec);
+                
+                // Reshape back to matrix
+                const X = math.reshape(x_vec, [matrixA.length, matrixB.length]);
+                
+                // Verify the solution
+                const AX = math.multiply(A, X);
+                const XB = math.multiply(X, B);
+                const AX_XB = math.add(AX, XB);
+                const diff = math.subtract(AX_XB, C);
+                const error = math.norm(diff);
+                
+                return `
+                    <div class="matrix-title">C (Random matrix for AX + XB = C):</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(C))}</div>
+                    <div class="matrix-title">X (Solution):</div>
+                    <div class="matrix-display">${formatMatrix(safeToArray(X))}</div>
+                    <div class="matrix-title">Verification Error (||AX + XB - C||): ${error.toExponential(4)}</div>
+                `;
+            } catch (error) {
+                return `<div class="error">Error solving Sylvester equation: ${error.message}</div>`;
+            }
+        }
+
+        // Helper function to safely convert mathjs matrix to array
+        function safeToArray(matrix) {
+            if (matrix && typeof matrix.toArray === 'function') {
+                return matrix.toArray();
+            }
+            return matrix;
+        }
+
+        // Format matrix for display
+        function formatMatrix(matrix) {
+            if (!matrix || matrix.length === 0) return 'Empty matrix';
+            
+            return matrix.map(row => {
+                if (Array.isArray(row)) {
+                    return row.map(val => {
+                        if (typeof val === 'number') {
+                            // Format numbers nicely
+                            if (Math.abs(val) < 1e-10) return '0.0000';
+                            if (Math.abs(val) < 0.001 || Math.abs(val) > 1000) {
+                                return val.toExponential(4);
+                            }
+                            return val.toFixed(4);
+                        }
+                        return String(val);
+                    }).join('  ');
+                } else {
+                    // Handle single row matrices
+                    return String(row);
+                }
+            }).join('\n');
+        }
+        // Add this function to the script section
+function goToMainMatrixPage() {
+    window.location.href = 'Matrix.html';
+}
+// Add this function to navigate to Matrix Encoding
+function goToMatrixEncoding() {
+    window.location.href = 'Matrix_encoding.html';
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Operations Learning Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --secondary: #b21f1f;
+            --accent: #fdbb2d;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gradient);
+            background-attachment: fixed;
+            color: var(--light);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+            transition: background 0.5s ease;
+        }
+        
+        body.light-mode {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: var(--dark);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        body.light-mode .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--dark);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><rect width="100" height="100" fill="white"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="white" stroke-width="1"/></svg>');
+            z-index: -1;
+        }
+        
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .matrix-cell {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        body.light-mode .matrix-cell {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .matrix-cell:hover {
+            background: rgba(253, 187, 45, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+        
+        .nav-pills .nav-link {
+            color: var(--light);
+            margin: 5px;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        
+        .nav-pills .nav-link.active, .nav-pills .nav-link:hover {
+            background: var(--accent);
+            color: var(--dark);
+        }
+        
+        .btn-matrix {
+            background: var(--gradient);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        .btn-matrix:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: var(--accent);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -23px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+        
+        .floating-matrix {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            z-index: -1;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating-matrix:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+        .floating-matrix:nth-child(2) { top: 20%; right: 10%; animation-delay: 1s; }
+        .floating-matrix:nth-child(3) { bottom: 30%; left: 15%; animation-delay: 2s; }
+        .floating-matrix:nth-child(4) { bottom: 10%; right: 5%; animation-delay: 3s; }
+        
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+        
+        body.light-mode footer {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* New Features Styles */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        body.light-mode .theme-toggle {
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--dark);
+        }
+        
+        .badge-system {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .badge {
+            background: rgba(253, 187, 45, 0.2);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .badge.locked {
+            opacity: 0.3;
+            filter: grayscale(1);
+        }
+        
+        .badge.unlocked {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--accent);
+        }
+        
+        .voice-control-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: var(--dark);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .voice-control-btn.listening {
+            animation: pulse 1s infinite;
+            background: #ff4d4d;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .interactive-demo {
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .demo-controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .demo-controls button {
+            background: rgba(253, 187, 45, 0.3);
+            border: 1px solid var(--accent);
+            color: var(--light);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .demo-controls button:hover {
+            background: var(--accent);
+            color: var(--dark);
+        }
+        
+        .progress-tracker {
+            margin: 30px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .ai-assistant {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--primary);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .ai-chatbot {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 300px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            z-index: 1001;
+            color: var(--dark);
+        }
+        
+        .ai-chatbot-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .ai-chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        
+        .ai-chatbot-input {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+        }
+        
+        .ai-chatbot-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            margin-right: 10px;
+        }
+        
+        .problem-generator {
+            margin: 30px 0;
+        }
+        
+        .problem-display {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .matrix-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .floating-matrix {
+                display: none;
+            }
+            
+            .ai-chatbot {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </button>
+    
+    <!-- Voice Control -->
+    <button class="voice-control-btn" id="voiceControl">
+        <i class="fas fa-microphone"></i>
+    </button>
+    
+    <!-- AI Assistant -->
+    <button class="ai-assistant" id="aiAssistant">
+        <i class="fas fa-robot"></i>
+    </button>
+    
+    <div class="ai-chatbot" id="aiChatbot">
+        <div class="ai-chatbot-header">
+            <span>AI Matrix Assistant</span>
+            <button id="closeChatbot" style="background: none; border: none; color: white; cursor: pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="ai-chatbot-messages" id="chatbotMessages">
+            <div class="ai-message">Hello! I'm your AI assistant. How can I help you with matrices today?</div>
+        </div>
+        <div class="ai-chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Ask a question about matrices...">
+            <button id="sendMessage" style="background: var(--accent); border: none; border-radius: 50%; width: 40px; height: 40px; color: white;">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Matrix Elements -->
+    <div class="floating-matrix">[1 0]</div>
+    <div class="floating-matrix">[0 1]</div>
+    <div class="floating-matrix">[a b]</div>
+    <div class="floating-matrix">[c d]</div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-bg"></div>
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-3 fw-bold animate__animated animate__fadeInDown">Matrix Operations <span class="text-warning">Visualizer</span></h1>
+                    <p class="lead animate__animated animate__fadeInUp animate__delay-1s">Master linear algebra through interactive visualizations, step-by-step tutorials, and AI-powered learning tools.</p>
+                    
+                    <!-- Progress Tracker -->
+                    <div class="progress-tracker animate__animated animate__fadeInUp animate__delay-1s">
+                        <h5>Your Learning Progress</h5>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="learningProgress" style="width: 25%"></div>
+                        </div>
+                        <small>25% Complete - Keep going!</small>
+                    </div>
+                    
+                    <div class="mt-4 animate__animated animate__fadeInUp animate__delay-2s">
+                        <a href="Matrix.html" class="btn btn-matrix btn-lg me-3"><i class="fas fa-play-circle me-2"></i> Get Started</a>
+                        <a href="#features" class="btn btn-outline-light btn-lg"><i class="fas fa-info-circle me-2"></i> Learn More</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center animate__animated animate__zoomIn animate__delay-1s">
+                    <div class="glass-card p-4 m-4">
+                        <h3 class="mb-3">Interactive Matrix</h3>
+                        <div class="matrix-grid" id="interactiveMatrix">
+                            <div class="matrix-cell">1</div>
+                            <div class="matrix-cell">2</div>
+                            <div class="matrix-cell">3</div>
+                            <div class="matrix-cell">4</div>
+                            <div class="matrix-cell">5</div>
+                            <div class="matrix-cell">6</div>
+                            <div class="matrix-cell">7</div>
+                            <div class="matrix-cell">8</div>
+                            <div class="matrix-cell">9</div>
+                        </div>
+                        
+                        <!-- Transformation Demo -->
+                        <div class="demo-controls">
+                            <button onclick="transformMatrix('rotate')">Rotate</button>
+                            <button onclick="transformMatrix('scale')">Scale</button>
+                            <button onclick="transformMatrix('shear')">Shear</button>
+                            <button onclick="resetMatrix()">Reset</button>
+                        </div>
+                        
+                        <p class="mt-3">Experience matrices like never before</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center">Powerful Learning Features</h2>
+            
+            <!-- Badge System -->
+            <div class="badge-system">
+                <div class="badge unlocked" title="Matrix Explorer"><i class="fas fa-search"></i></div>
+                <div class="badge unlocked" title="Operation Master"><i class="fas fa-calculator"></i></div>
+                <div class="badge locked" title="Decomposition Expert"><i class="fas fa-project-diagram"></i></div>
+                <div class="badge locked" title="Linear Algebra Pro"><i class="fas fa-graduation-cap"></i></div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100 text-center">
+                        <i class="fas fa-calculator feature-icon"></i>
+                        <h4>Interactive Operations</h4>
+                        <p>Perform matrix operations with real-time visual feedback. Addition, multiplication, determinants, inverses, and more.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100 text-center">
+                        <i class="fas fa-robot feature-icon"></i>
+                        <h4>AI-Powered Assistance</h4>
+                        <p>Get step-by-step guidance, error detection, and personalized learning paths powered by artificial intelligence.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100 text-center">
+                        <i class="fas fa-key feature-icon"></i>
+                        <h4>Encoding & Decoding</h4>
+                        <p>Learn practical applications with matrix-based encryption methods like Hill Cipher and advanced encoding techniques.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Problem Generator -->
+            <div class="problem-generator glass-card p-4 mt-4">
+                <h4 class="text-center"><i class="fas fa-robot me-2"></i>AI-Powered Problem Generator</h4>
+                <p class="text-center">Get personalized matrix problems based on your skill level</p>
+                <div class="problem-display" id="aiProblem">
+                    Click below to generate a practice problem!
+                </div>
+                <div class="text-center">
+                    <button class="btn btn-matrix" onclick="generateProblem()">Generate Problem</button>
+                    <button class="btn btn-outline-light" onclick="showSolution()">Show Solution</button>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100 text-center">
+                        <i class="fas fa-project-diagram feature-icon"></i>
+                        <h4>Advanced Decompositions</h4>
+                        <p>Explore LU, QR, Cholesky, SVD, and eigen decompositions with detailed explanations and visualizations.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100 text-center">
+                        <i class="fas fa-graduation-cap feature-icon"></i>
+                        <h4>Step-by-Step Tutorials</h4>
+                        <p>Master concepts through guided tutorials with progressive difficulty levels and comprehensive explanations.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100 text-center">
+                        <i class="fas fa-download feature-icon"></i>
+                        <h4>Download Resources</h4>
+                        <p>Access comprehensive learning materials, cheat sheets, and practice problems to enhance your understanding.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learning Path Section -->
+    <section class="py-5 bg-dark bg-opacity-50">
+        <div class="container">
+            <h2 class="section-title text-center">Your Learning Journey</h2>
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <h4><i class="fas fa-play-circle text-warning me-2"></i> Getting Started</h4>
+                            <p>Begin with basic matrix operations and understand fundamental concepts through interactive examples.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <h4><i class="fas fa-calculator text-warning me-2"></i> Core Operations</h4>
+                            <p>Master addition, subtraction, multiplication, transposition, and determinants with visual feedback.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <h4><i class="fas fa-key text-warning me-2"></i> Applications</h4>
+                            <p>Explore real-world applications including encryption, system solving, and geometric transformations.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <h4><i class="fas fa-project-diagram text-warning me-2"></i> Advanced Concepts</h4>
+                            <p>Dive into matrix decompositions, eigenvalues, and advanced linear algebra concepts.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <h4><i class="fas fa-graduation-cap text-warning me-2"></i> Mastery</h4>
+                            <p>Solve complex problems, explore AI-powered features, and become a matrix operations expert.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center">Explore Our Tools</h2>
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-calculator fa-2x text-warning me-3"></i>
+                            <h4 class="mb-0">Basic Matrix Operations</h4>
+                        </div>
+                        <p>Perform fundamental operations with intuitive controls and instant visual feedback. Perfect for beginners and quick calculations.</p>
+                        <a href="Matrix.html" class="btn btn-matrix mt-3">Try Now</a>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-key fa-2x text-warning me-3"></i>
+                            <h4 class="mb-0">Matrix Encoding & Decoding</h4>
+                        </div>
+                        <p>Learn cryptographic applications of matrices with Hill Cipher and other encoding techniques. Understand the mathematics behind encryption.</p>
+                        <a href="Matrix_encoding.html" class="btn btn-matrix mt-3">Explore</a>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-6 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-project-diagram fa-2x text-warning me-3"></i>
+                            <h4 class="mb-0">Advanced Matrix Operations</h4>
+                        </div>
+                        <p>Dive deep into matrix decompositions, eigenvalues, and other advanced concepts with detailed explanations and visualizations.</p>
+                        <a href="Matrix_Advanced_operations.html" class="btn btn-matrix mt-3">Learn More</a>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-robot fa-2x text-warning me-3"></i>
+                            <h4 class="mb-0">AI-Powered Learning</h4>
+                        </div>
+                        <p>Get personalized guidance, error detection, and adaptive learning paths with our intelligent AI assistant.</p>
+                        <a href="Matrix.html" class="btn btn-matrix mt-3">Experience AI</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-5 bg-dark bg-opacity-50">
+        <div class="container text-center">
+            <h2 class="section-title">Ready to Master Matrix Operations?</h2>
+            <p class="lead mb-4">Join thousands of students and professionals who have transformed their understanding of linear algebra.</p>
+            <a href="Matrix.html" class="btn btn-matrix btn-lg me-3"><i class="fas fa-rocket me-2"></i> Start Learning Now</a>
+            <a href="#features" class="btn btn-outline-light btn-lg"><i class="fas fa-book me-2"></i> Explore Features</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h4>Matrix Operations Visualizer</h4>
+                    <p>An interactive platform for learning and exploring matrix operations and linear algebra concepts.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="Matrix.html" class="text-light">Basic Operations</a></li>
+                        <li><a href="Matrix_encoding.html" class="text-light">Encoding/Decoding</a></li>
+                        <li><a href="Matrix_Advanced_operations.html" class="text-light">Advanced Operations</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Connect With Us</h5>
+                    <div class="d-flex">
+                        <a href="#" class="text-light me-3"><i class="fab fa-github fa-2x"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-twitter fa-2x"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-linkedin fa-2x"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; 2023 Matrix Operations Visualizer. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced JavaScript for new features
+        
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('light-mode');
+            if (document.body.classList.contains('light-mode')) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+        
+// Voice Control (Updated)
+const voiceControl = document.getElementById('voiceControl');
+let recognition;
+
+if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+        voiceControl.classList.add('listening');
+        voiceControl.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+    };
+
+    recognition.onresult = function(event) {
+        const command = event.results[0][0].transcript.toLowerCase();
+        handleVoiceCommand(command);
+    };
+
+    recognition.onend = function() {
+        voiceControl.classList.remove('listening');
+        voiceControl.innerHTML = '<i class="fas fa-microphone"></i>';
+    };
+
+    voiceControl.addEventListener('click', function() {
+        if (voiceControl.classList.contains('listening')) {
+            recognition.stop();
+        } else {
+            recognition.start();
+        }
+    });
+} else {
+    voiceControl.style.display = 'none';
+}
+
+// Helper function to add AI messages to the chatbot
+function addAIMessage(message) {
+    const chatbotMessages = document.getElementById('chatbotMessages');
+    const aiMessage = document.createElement('div');
+    aiMessage.className = 'ai-message';
+    aiMessage.textContent = `AI: ${message}`;
+    chatbotMessages.appendChild(aiMessage);
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+}
+function formatMatrix(matrix) {
+    return matrix.map(row => row.join(' ')).join('\n');
+}
+
+function matrixAdd(A, B) {
+    if (A.length !== B.length || A[0].length !== B[0].length) return null;
+    return A.map((row, i) => row.map((val, j) => val + B[i][j]));
+}
+
+function matrixSubtract(A, B) {
+    if (A.length !== B.length || A[0].length !== B[0].length) return null;
+    return A.map((row, i) => row.map((val, j) => val - B[i][j]));
+}
+
+function matrixMultiply(A, B) {
+    const rowsA = A.length, colsA = A[0].length, colsB = B[0].length;
+    let C = Array.from({length: rowsA}, () => Array(colsB).fill(0));
+    for (let i = 0; i < rowsA; i++) {
+        for (let j = 0; j < colsB; j++) {
+            for (let k = 0; k < colsA; k++) {
+                C[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+    return C;
+}
+
+function matrixTranspose(A) {
+    return A[0].map((_, j) => A.map(row => row[j]));
+}
+
+function matrixDeterminant(A) {
+    if (A.length === 2 && A[0].length === 2) {
+        return A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    } else if (A.length === 3 && A[0].length === 3) {
+        let [[a, b, c], [d, e, f], [g, h, i]] = A;
+        return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+    }
+    return null;
+}
+
+function matrixInverse2x2(A) {
+    let det = matrixDeterminant(A);
+    if (det === 0 || A.length !== 2) return null;
+    return [
+        [A[1][1] / det, -A[0][1] / det],
+        [-A[1][0] / det, A[0][0] / det]
+    ];
+}
+
+function solveSystem(A, b) {
+    if (A.length !== 2) return 'Only 2x2 systems supported.';
+    let inv = matrixInverse2x2(A);
+    if (!inv) return 'No solution (singular matrix).';
+    let bcol = b.map(x => [x]);
+    let xcol = matrixMultiply(inv, bcol);
+    return xcol.flat();
+}
+
+function matrixPower(A, n) {
+    let rows = A.length;
+    let result = Array.from({length: rows}, (_, i) => Array(rows).fill(0).map((_, j) => i === j ? 1 : 0)); // identity
+    for (let i = 0; i < n; i++) {
+        result = matrixMultiply(result, A);
+    }
+    return result;
+}
+
+function trace(A) {
+    let sum = 0;
+    for (let i = 0; i < A.length; i++) {
+        sum += A[i][i];
+    }
+    return sum;
+}
+
+function sumPrincipalMinors2x2(A) {
+    let [[a, b, c], [d, e, f], [g, h, i]] = A;
+    let m1 = a * e - b * d;
+    let m2 = a * i - c * g;
+    let m3 = e * i - f * h;
+    return m1 + m2 + m3;
+}
+
+function solveDepressedCubic(a, b) {
+    let delta0 = (b / 2) ** 2 + (a / 3) ** 3;
+    if (delta0 > 0) {
+        let sqrtD = Math.sqrt(delta0);
+        let u = -b / 2 + sqrtD;
+        let v = -b / 2 - sqrtD;
+        let y1 = Math.cbrt(u) + Math.cbrt(v);
+        return [y1];
+    } else if (delta0 === 0) {
+        if (a === 0 && b === 0) return [0, 0, 0];
+        let cr = Math.cbrt(-b / 2);
+        return [2 * cr, -cr, -cr];
+    } else {
+        let sqrt_term = Math.sqrt(-a / 3);
+        let cos_theta = (-b / 2) / ((-a / 3) ** 1.5);
+        let theta = Math.acos(cos_theta);
+        let y1 = 2 * sqrt_term * Math.cos(theta / 3);
+        let y2 = 2 * sqrt_term * Math.cos((theta + 2 * Math.PI) / 3);
+        let y3 = 2 * sqrt_term * Math.cos((theta + 4 * Math.PI) / 3);
+        return [y1, y2, y3];
+    }
+}
+
+function solveCubic(p, q, r) {
+    let shift = -p / 3;
+    let a = (3 * q - p * p) / 3;
+    let b = (2 * p * p * p - 9 * p * q + 27 * r) / 27;
+    let ys = solveDepressedCubic(a, b);
+    return ys.map(y => y + shift);
+}
+
+function eigenvalues2x2(A) {
+    if (A.length !== 2) return null;
+    let tr = trace(A);
+    let det = matrixDeterminant(A);
+    let disc = tr * tr - 4 * det;
+    if (disc < 0) return 'Complex eigenvalues';
+    let sqrtD = Math.sqrt(disc);
+    return [(tr + sqrtD) / 2, (tr - sqrtD) / 2];
+}
+
+function eigenvalues3x3(A) {
+    if (A.length !== 3) return null;
+    let tr = trace(A);
+    let det = matrixDeterminant(A);
+    let sigma = sumPrincipalMinors2x2(A);
+    let p = -tr;
+    let q = sigma;
+    let r = -det;
+    let eigs = solveCubic(p, q, r);
+    return eigs.sort((x, y) => y - x);
+}
+
+function handleVoiceCommand(command) {
+    const chatbotMessages = document.getElementById('chatbotMessages');
+    const userMessage = document.createElement('div');
+    userMessage.className = 'user-message';
+    userMessage.textContent = `You: ${command}`;
+    chatbotMessages.appendChild(userMessage);
+
+    // Example matrices for demonstration (in practice, these could be user-input or randomly generated)
+    const matrixA = [[1, 2], [3, 4]];
+    const matrixB = [[5, 6], [7, 8]];
+    const matrixC = [[1, 0, 0], [0, 2, 0], [0, 0, 3]];
+    const b = [5, 11]; // For system Ax = b
+
+    if (command.includes('theme') || command.includes('mode')) {
+        document.body.classList.toggle('light-mode');
+        if (document.body.classList.contains('light-mode')) {
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            addAIMessage("I've switched to light mode for you!");
+        } else {
+            themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            addAIMessage("I've switched to dark mode for you!");
+        }
+    } else if (command.includes('problem') || command.includes('generate')) {
+        generateProblem(); // Assuming this function exists
+        addAIMessage("I've generated a new problem for you to solve!");
+    } else if (command.includes('progress')) {
+        addAIMessage("You're 25% through the learning path. Keep up the good work!");
+    } else if (command.includes('add matrix')) {
+        const result = matrixAdd(matrixA, matrixB);
+        addAIMessage(`Matrix A:\n${formatMatrix(matrixA)}\nMatrix B:\n${formatMatrix(matrixB)}\nSum:\n${formatMatrix(result)}`);
+    } else if (command.includes('subtract matrix')) {
+        const result = matrixSubtract(matrixA, matrixB);
+        addAIMessage(`Matrix A:\n${formatMatrix(matrixA)}\nMatrix B:\n${formatMatrix(matrixB)}\nDifference:\n${formatMatrix(result)}`);
+    } else if (command.includes('multiply matrix')) {
+        const result = matrixMultiply(matrixA, matrixB);
+        addAIMessage(`Matrix A:\n${formatMatrix(matrixA)}\nMatrix B:\n${formatMatrix(matrixB)}\nProduct:\n${formatMatrix(result)}`);
+    } else if (command.includes('transpose matrix')) {
+        const result = matrixTranspose(matrixA);
+        addAIMessage(`Matrix A:\n${formatMatrix(matrixA)}\nTranspose:\n${formatMatrix(result)}`);
+    } else if (command.includes('determinant matrix')) {
+        const result = matrixDeterminant(matrixA);
+        addAIMessage(`Matrix A:\n${formatMatrix(matrixA)}\nDeterminant: ${result !== null ? result : "Only 2x2 matrices supported."}`);
+    } else if (command.includes('system of equations')) {
+        const result = solveSystem(matrixA, b);
+        addAIMessage(`Solving Ax = b\nMatrix A:\n${formatMatrix(matrixA)}\nb: ${b.join(', ')}\nx: ${Array.isArray(result) ? result.join(', ') : result}`);
+    } else if (command.includes('power matrix')) {
+        const n = 2;
+        const result = matrixPower(matrixA, n);
+        addAIMessage(`Matrix A:\n${formatMatrix(matrixA)}\nA^${n}:\n${formatMatrix(result)}`);
+    } else if (command.includes('eigenvalues')) {
+        if (command.includes('3x3')) {
+            const result = eigenvalues3x3(matrixC);
+            addAIMessage(`Eigenvalues of 3x3 matrix C:\n${formatMatrix(matrixC)}\nValues: ${result.join(', ')}`);
+        } else {
+            const result = eigenvalues2x2(matrixA);
+            addAIMessage(`Eigenvalues of 2x2 matrix A:\n${formatMatrix(matrixA)}\nValues: ${result.join(', ')}`);
+        }
+    } else {
+        addAIMessage("I heard you say: '" + command + "'. How can I assist you with matrices? Try commands like 'add matrix', 'subtract matrix', 'multiply matrix', 'transpose matrix', 'determinant matrix', 'system of equations', 'power matrix', 'eigenvalues 2x2', or 'eigenvalues 3x3'.");
+    }
+
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+}
+const aiAssistant = document.getElementById('aiAssistant');
+        const aiChatbot = document.getElementById('aiChatbot');
+        const closeChatbot = document.getElementById('closeChatbot');
+        const sendMessage = document.getElementById('sendMessage');
+        const chatbotInput = document.getElementById('chatbotInput');
+
+        aiAssistant.addEventListener('click', function() {
+            aiChatbot.style.display = 'flex';
+        });
+
+        closeChatbot.addEventListener('click', function() {
+            aiChatbot.style.display = 'none';
+        });
+
+        sendMessage.addEventListener('click', function() {
+            sendChatMessage();
+        });
+
+        chatbotInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+
+        function sendChatMessage() {
+            const message = chatbotInput.value.trim().toLowerCase();
+            if (message) {
+                const userMessage = document.createElement('div');
+                userMessage.className = 'user-message';
+                userMessage.textContent = `You: ${message}`;
+                document.getElementById('chatbotMessages').appendChild(userMessage);
+
+                chatbotInput.value = '';
+
+                // Process matrix operation request
+                setTimeout(function() {
+                    let response = "Please specify a matrix operation (e.g., 'matrix addition', 'matrix subtraction', 'matrix multiplication', 'system of equations', 'power of matrix', 'eigenvalues').";
+                    if (message.includes('addition')) {
+                        response = getMatrixAdditionResponse();
+                    } else if (message.includes('subtraction')) {
+                        response = getMatrixSubtractionResponse();
+                    } else if (message.includes('multiplication')) {
+                        response = getMatrixMultiplicationResponse();
+                    } else if (message.includes('system of equations')) {
+                        response = getSystemOfEquationsResponse();
+                    } else if (message.includes('power')) {
+                        response = getMatrixPowerResponse();
+                    } else if (message.includes('eigenvalues')) {
+                        response = getEigenvaluesResponse();
+                    }
+                    addAIMessage(response);
+                    document.getElementById('chatbotMessages').scrollTop = document.getElementById('chatbotMessages').scrollHeight;
+                }, 1000);
+            }
+        }
+
+        function addAIMessage(text) {
+            const aiMessage = document.createElement('div');
+            aiMessage.className = 'ai-message';
+            aiMessage.innerHTML = `AI: ${text}`;
+            document.getElementById('chatbotMessages').appendChild(aiMessage);
+        }
+
+        function getMatrixAdditionResponse() {
+            return `
+                <strong>Matrix Addition</strong><br>
+                <u>Formula</u>: For two matrices A and B of the same dimensions (m×n), the sum C = A + B is computed by adding corresponding elements:<br>
+                C[i,j] = A[i,j] + B[i,j]<br><br>
+                <u>Example</u>: Add matrices A = [[1, 2], [3, 4]] and B = [[5, 6], [7, 8]]<br>
+                Step 1: Check dimensions (both 2×2, so addition is possible).<br>
+                Step 2: Compute C:<br>
+                C[0,0] = 1 + 5 = 6<br>
+                C[0,1] = 2 + 6 = 8<br>
+                C[1,0] = 3 + 7 = 10<br>
+                C[1,1] = 4 + 8 = 12<br>
+                Result: C = [[6, 8], [10, 12]]
+            `;
+        }
+
+        function getMatrixSubtractionResponse() {
+            return `
+                <strong>Matrix Subtraction</strong><br>
+                <u>Formula</u>: For two matrices A and B of the same dimensions (m×n), the difference C = A - B is computed by subtracting corresponding elements:<br>
+                C[i,j] = A[i,j] - B[i,j]<br><br>
+                <u>Example</u>: Subtract matrix B = [[5, 6], [7, 8]] from A = [[1, 2], [3, 4]]<br>
+                Step 1: Check dimensions (both 2×2, so subtraction is possible).<br>
+                Step 2: Compute C:<br>
+                C[0,0] = 1 - 5 = -4<br>
+                C[0,1] = 2 - 6 = -4<br>
+                C[1,0] = 3 - 7 = -4<br>
+                C[1,1] = 4 - 8 = -4<br>
+                Result: C = [[-4, -4], [-4, -4]]
+            `;
+        }
+
+        function getMatrixMultiplicationResponse() {
+            return `
+                <strong>Matrix Multiplication</strong><br>
+                <u>Formula</u>: For matrices A (m×n) and B (n×p), the product C = A × B is a matrix of size m×p, where each element is:<br>
+                C[i,j] = Σ (A[i,k] × B[k,j]) for k from 1 to n<br><br>
+                <u>Example</u>: Multiply A = [[1, 2], [3, 4]] (2×2) by B = [[5, 6], [7, 8]] (2×2)<br>
+                Step 1: Check dimensions (A: 2×2, B: 2×2, so product is 2×2).<br>
+                Step 2: Compute C:<br>
+                C[0,0] = (1×5 + 2×7) = 5 + 14 = 19<br>
+                C[0,1] = (1×6 + 2×8) = 6 + 16 = 22<br>
+                C[1,0] = (3×5 + 4×7) = 15 + 28 = 43<br>
+                C[1,1] = (3×6 + 4×8) = 18 + 32 = 50<br>
+                Result: C = [[19, 22], [43, 50]]
+            `;
+        }
+
+        function getSystemOfEquationsResponse() {
+            return `
+                <strong>Solving System of Equations</strong><br>
+                <u>Formula</u>: For a system Ax = b, where A is the coefficient matrix, x is the variable vector, and b is the constant vector, the solution is x = A⁻¹ b (if A is invertible).<br>
+                For 2x2, the inverse A⁻¹ = (1/det(A)) * [[d, -b], [-c, a]] for A = [[a, b], [c, d]].<br><br>
+                <u>Example</u>: Solve Ax = b with A = [[1, 2], [3, 4]], b = [5, 11]<br>
+                Step 1: Compute det(A) = (1*4 - 2*3) = 4 - 6 = -2<br>
+                Step 2: Inverse A⁻¹ = (-1/2) * [[4, -2], [-3, 1]] = [[-2, 1], [1.5, -0.5]]<br>
+                Step 3: x = A⁻¹ * b = [[-2*5 + 1*11], [1.5*5 + (-0.5)*11]] = [[-10 + 11], [7.5 - 5.5]] = [1, 2]<br>
+                Result: x = [1, 2]
+            `;
+        }
+
+        function getMatrixPowerResponse() {
+            return `
+                <strong>Power of Matrix</strong><br>
+                <u>Formula</u>: The power A^n is computed by multiplying A by itself n times (A × A × ... × A). For n=0, it is the identity matrix.<br><br>
+                <u>Example</u>: Compute A² for A = [[1, 2], [3, 4]]<br>
+                Step 1: Compute A × A<br>
+                A[0,0] = (1*1 + 2*3) = 1 + 6 = 7<br>
+                A[0,1] = (1*2 + 2*4) = 2 + 8 = 10<br>
+                A[1,0] = (3*1 + 4*3) = 3 + 12 = 15<br>
+                A[1,1] = (3*2 + 4*4) = 6 + 16 = 22<br>
+                Result: A² = [[7, 10], [15, 22]]
+            `;
+        }
+
+        function getEigenvaluesResponse() {
+            return `
+                <strong>Eigenvalues of Matrix</strong><br>
+                <u>Formula (2x2)</u>: For A = [[a, b], [c, d]], solve det(A - λI) = 0, i.e., λ² - (a+d)λ + (ad-bc) = 0.<br>
+                Roots: λ = [(a+d) ± √((a+d)² - 4(ad-bc))] / 2<br><br>
+                <u>Example (2x2)</u>: For A = [[1, 2], [3, 4]]<br>
+                Trace = 1+4=5, Det=1*4-2*3=-2<br>
+                Discriminant = 25 - 4*(-2) = 25+8=33<br>
+                λ = [5 ± √33]/2<br><br>
+                <u>Formula (3x3)</u>: Solve det(A - λI) = 0, a cubic equation λ³ - tr(A)λ² + σλ - det(A) = 0, where σ is sum of 2x2 principal minors.<br>
+                Solve the cubic for roots.<br><br>
+                <u>Example (3x3)</u>: For A = [[1, 0, 0], [0, 2, 0], [0, 0, 3]] (diagonal matrix)<br>
+                Eigenvalues are the diagonal elements: 1, 2, 3
+            `;
+        }
+        // Matrix Transformations
+        function transformMatrix(type) {
+            const cells = document.querySelectorAll('.matrix-cell');
+            cells.forEach(cell => {
+                cell.style.transition = 'all 0.5s ease';
+                
+                if (type === 'rotate') {
+                    cell.style.transform = 'rotate(10deg) scale(1.05)';
+                    cell.style.background = 'rgba(100, 200, 255, 0.3)';
+                } else if (type === 'scale') {
+                    cell.style.transform = 'scale(1.2)';
+                    cell.style.background = 'rgba(255, 100, 100, 0.3)';
+                } else if (type === 'shear') {
+                    cell.style.transform = 'skew(10deg, 5deg)';
+                    cell.style.background = 'rgba(100, 255, 100, 0.3)';
+                }
+            });
+        }
+        
+        function resetMatrix() {
+            const cells = document.querySelectorAll('.matrix-cell');
+            cells.forEach(cell => {
+                cell.style.transform = '';
+                cell.style.background = '';
+            });
+        }
+        
+        // Interactive Matrix Cells
+        document.addEventListener('DOMContentLoaded', function() {
+            const cells = document.querySelectorAll('.matrix-cell');
+            cells.forEach((cell, index) => {
+                cell.style.animationDelay = `${index * 0.1}s`;
+                
+                // Make cells editable on click
+                cell.addEventListener('click', function() {
+                    const currentValue = this.textContent;
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = currentValue;
+                    input.style.width = '100%';
+                    input.style.textAlign = 'center';
+                    input.style.background = 'transparent';
+                    input.style.border = 'none';
+                    input.style.color = 'inherit';
+                    input.style.fontWeight = 'bold';
+                    
+                    this.innerHTML = '';
+                    this.appendChild(input);
+                    input.focus();
+                    
+                    input.addEventListener('blur', function() {
+                        cell.textContent = this.value || '0';
+                    });
+                    
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            this.blur();
+                        }
+                    });
+                });
+            });
+            
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+        
+        // AI Problem Generator
+        function generateProblem() {
+            const problems = [
+                "Find the determinant of the matrix: [[2, 3], [1, 4]]",
+                "Multiply matrices A = [[1,2],[3,4]] and B = [[2,0],[1,3]]",
+                "Find the inverse of the matrix: [[3, 1], [2, 4]]",
+                "Calculate the eigenvalues of: [[4, 1], [2, 3]]"
+            ];
+            
+            const randomProblem = problems[Math.floor(Math.random() * problems.length)];
+            document.getElementById('aiProblem').textContent = randomProblem;
+        }
+        
+        function showSolution() {
+            const problem = document.getElementById('aiProblem').textContent;
+            let solution = "";
+            
+            if (problem.includes("determinant") && problem.includes("[[2, 3], [1, 4]]")) {
+                solution = "Solution: det = (2×4) - (3×1) = 8 - 3 = 5";
+            } else if (problem.includes("Multiply")) {
+                solution = "Solution: AB = [[1×2+2×1, 1×0+2×3], [3×2+4×1, 3×0+4×3]] = [[4, 6], [10, 12]]";
+            } else if (problem.includes("inverse") && problem.includes("[[3, 1], [2, 4]]")) {
+                solution = "Solution: Inverse = 1/(3×4-1×2) × [[4, -1], [-2, 3]] = 1/10 × [[4, -1], [-2, 3]] = [[0.4, -0.1], [-0.2, 0.3]]";
+            } else {
+                solution = "Solution: For the full solution, please use our interactive matrix calculator.";
+            }
+            
+            document.getElementById('aiProblem').innerHTML = problem + "<br><br><strong>" + solution + "</strong>";
+        }
+        
+        // Progress simulation
+        setTimeout(function() {
+            document.getElementById('learningProgress').style.width = '45%';
+            document.querySelector('.progress-tracker small').textContent = '45% Complete - Great progress!';
+        }, 3000);
+    </script>
+</body>
+</html>
